@@ -120,13 +120,6 @@ async function apiDeleteProduct(id) {
   return res ? await res.json() : null;
 }
 
-async function apiImportProducts(products) {
-  const res = await apiRequest('/api/products/import', {
-    method: 'POST', body: JSON.stringify({ products }),
-  });
-  return res ? await res.json() : null;
-}
-
 async function loadOrders() {
   try {
     const res = await apiRequest('/api/orders');
@@ -146,11 +139,6 @@ async function loadOrders() {
 function bindAdminEvents() {
   document.getElementById('logout-btn')?.addEventListener('click', logout);
   document.getElementById('add-product-btn')?.addEventListener('click', () => openModal(null));
-
-  document.getElementById('export-btn')?.addEventListener('click', exportJSON);
-  document.getElementById('import-btn')?.addEventListener('click', () =>
-    document.getElementById('import-file-input').click());
-  document.getElementById('import-file-input')?.addEventListener('change', importJSON);
 
   document.getElementById('reset-btn')?.addEventListener('click', () => {
     showConfirm('Reîncarcă datele originale din fișier?', async () => {
@@ -650,8 +638,10 @@ function renderAdminPagination(totalPages) {
 function populateCategorySelect(selectedCat) {
   const catSel = document.getElementById('pf-category');
   catSel.innerHTML = '<option value="">-- Selectează categoria --</option>' +
-    allCategories.map(c => `<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('');
+    allCategories.map(c => `<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('') +
+    '<option value="__new__">+ Categorie nouă...</option>';
   if (selectedCat) catSel.value = selectedCat;
+  toggleNewCategoryInput();
 }
 
 function populateSubcategorySelect(catName, selectedSub) {
@@ -661,8 +651,26 @@ function populateSubcategorySelect(catName, selectedSub) {
 
   subSel.innerHTML =
     '<option value="">-- Fără subcategorie --</option>' +
-    subs.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
+    subs.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('') +
+    '<option value="__new__">+ Subcategorie nouă...</option>';
   if (selectedSub) subSel.value = selectedSub;
+  toggleNewSubcategoryInput();
+}
+
+function toggleNewCategoryInput() {
+  const sel = document.getElementById('pf-category');
+  const inp = document.getElementById('pf-category-new');
+  const isNew = sel.value === '__new__';
+  inp.classList.toggle('hidden', !isNew);
+  if (isNew) inp.focus(); else inp.value = '';
+}
+
+function toggleNewSubcategoryInput() {
+  const sel = document.getElementById('pf-subcategory');
+  const inp = document.getElementById('pf-subcategory-new');
+  const isNew = sel.value === '__new__';
+  inp.classList.toggle('hidden', !isNew);
+  if (isNew) inp.focus(); else inp.value = '';
 }
 
 function setProductImage(field, url) {
@@ -703,10 +711,13 @@ function openModal(id) {
     setProductImage('img2', '');
   }
 
-  // Când se schimbă categoria → actualizează subcategoriile
+  // Când se schimbă categoria → actualizează subcategoriile + câmpul "categorie nouă"
   document.getElementById('pf-category').onchange = function() {
-    populateSubcategorySelect(this.value, '');
+    toggleNewCategoryInput();
+    populateSubcategorySelect(this.value === '__new__' ? '' : this.value, '');
   };
+  // Când se schimbă subcategoria → arată/ascunde câmpul "subcategorie nouă"
+  document.getElementById('pf-subcategory').onchange = toggleNewSubcategoryInput;
 }
 
 function closeModal() {
@@ -715,13 +726,21 @@ function closeModal() {
 }
 
 async function saveProduct() {
-  const titleVal = document.getElementById('pf-title').value.trim();
-  const priceVal = document.getElementById('pf-price').value;
-  const catVal   = document.getElementById('pf-category').value;
-  const imgVal   = document.getElementById('pf-img1').value.trim();
+  const titleVal   = document.getElementById('pf-title').value.trim();
+  const priceVal   = document.getElementById('pf-price').value;
+  const catSelVal  = document.getElementById('pf-category').value;
+  const catNewVal  = document.getElementById('pf-category-new').value.trim();
+  const subSelVal  = document.getElementById('pf-subcategory').value;
+  const subNewVal  = document.getElementById('pf-subcategory-new').value.trim();
+  const imgVal     = document.getElementById('pf-img1').value.trim();
+
+  const isNewCat = catSelVal === '__new__';
+  const isNewSub = subSelVal === '__new__';
+  const catVal   = isNewCat ? catNewVal : catSelVal;
+  const subVal   = isNewSub ? subNewVal : subSelVal;
 
   let valid = true;
-  [['pf-title',titleVal],['pf-price',priceVal],['pf-category',catVal]].forEach(([id,val]) => {
+  [['pf-title',titleVal],['pf-price',priceVal],['pf-category', isNewCat ? catNewVal : catVal]].forEach(([id,val]) => {
     document.getElementById(id).classList.toggle('error', !val);
     if (!val) valid = false;
   });
@@ -734,22 +753,49 @@ async function saveProduct() {
   const badge = document.getElementById('pf-badge').value;
   const price = parseFloat(priceVal);
 
+  const saveBtn = document.getElementById('modal-save');
+  saveBtn.disabled = true; saveBtn.textContent = 'Se salvează...';
+
+  // Creează categoria/subcategoria nouă (dacă e cazul) înainte de a salva produsul,
+  // astfel încât acestea să existe deja și să apară imediat în catalogul public.
+  if (isNewCat) {
+    const res  = await apiRequest('/api/categories', { method: 'POST', body: JSON.stringify({ name: catNewVal }) });
+    const data = await res?.json();
+    if (data?.ok) {
+      allCategories = data.categories;
+    } else if (res?.status !== 409) {
+      showAdminToast(data?.error || 'Eroare la crearea categoriei!', 'error');
+      saveBtn.disabled = false; saveBtn.textContent = 'Salvează produsul';
+      return;
+    }
+  }
+  if (isNewSub && subNewVal) {
+    const res  = await apiRequest(`/api/categories/${encodeURIComponent(catVal)}/subcategories`, {
+      method: 'POST', body: JSON.stringify({ name: subNewVal }),
+    });
+    const data = await res?.json();
+    if (data?.ok) {
+      allCategories = data.categories;
+    } else if (res?.status !== 409) {
+      showAdminToast(data?.error || 'Eroare la crearea subcategoriei!', 'error');
+      saveBtn.disabled = false; saveBtn.textContent = 'Salvează produsul';
+      return;
+    }
+  }
+
   const productData = {
     title:        titleVal,
     priceNumeric: price,
     price:        price + 'MDL',
     currency:     'MDL',
     category:     catVal,
-    subcategory:  document.getElementById('pf-subcategory').value || '',
+    subcategory:  subVal || '',
     badge:        badge || null,
     isNew:        badge === 'NEW' || document.getElementById('pf-isnew').checked,
     details:      document.getElementById('pf-details').value.trim(),
     imgUrl:       imgVal,
     imgUrl2:      document.getElementById('pf-img2').value.trim() || null,
   };
-
-  const saveBtn = document.getElementById('modal-save');
-  saveBtn.disabled = true; saveBtn.textContent = 'Se salvează...';
 
   try {
     let result;
@@ -920,45 +966,6 @@ async function deleteOrder(id) {
       showAdminToast(data?.error || 'Eroare la ștergere!', 'error');
     }
   });
-}
-
-// ══════════════════════════════════════════════
-// IMPORT / EXPORT
-// ══════════════════════════════════════════════
-function exportJSON() {
-  const data = { meta: { exportedAt: new Date().toISOString(), totalProducts: allProducts.length }, products: allProducts };
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-  const url  = URL.createObjectURL(blob);
-  const a    = Object.assign(document.createElement('a'), { href: url, download: 'products_' + new Date().toISOString().slice(0,10) + '.json' });
-  a.click(); URL.revokeObjectURL(url);
-  showAdminToast('JSON exportat cu succes!', 'success');
-}
-
-function importJSON(e) {
-  const file = e.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = async ev => {
-    try {
-      const data     = JSON.parse(ev.target.result);
-      const products = data.products || (Array.isArray(data) ? data : null);
-      if (!products?.length) throw new Error('Format invalid');
-      showConfirm(`Importezi ${products.length} produse pe server? Datele existente vor fi înlocuite.`, async () => {
-        const result = await apiImportProducts(products);
-        if (result?.ok) {
-          allProducts = products;
-          populateCatFilter(); applyAdminFilters();
-          showAdminToast(`${products.length} produse importate pe server!`, 'success');
-        } else {
-          showAdminToast('Eroare la import!', 'error');
-        }
-      });
-    } catch {
-      showAdminToast('Fișier JSON invalid!', 'error');
-    }
-    e.target.value = '';
-  };
-  reader.readAsText(file);
 }
 
 // ══════════════════════════════════════════════

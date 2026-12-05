@@ -33,19 +33,6 @@ router.get('/', (req, res) => {
   }
 });
 
-// ── POST /api/products/import ── (admin – bulk import)
-router.post('/import', requireAuth, (req, res) => {
-  try {
-    const { products } = req.body;
-    if (!Array.isArray(products) || !products.length)
-      return res.status(400).json({ error: 'Format invalid' });
-    writeProducts(products);
-    res.json({ ok: true, total: products.length });
-  } catch (err) {
-    res.status(500).json({ error: 'Eroare la import' });
-  }
-});
-
 // ── POST /api/products ── (admin)
 router.post('/', requireAuth, (req, res) => {
   try {

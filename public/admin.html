@@ -76,14 +76,10 @@
         </div>
       </div>
       <div class="admin-toolbar-right">
-        <button id="import-btn" class="btn-admin btn-ghost-admin">📥 Import JSON</button>
-        <button id="export-btn" class="btn-admin btn-ghost-admin">📤 Export JSON</button>
         <button id="reset-btn" class="btn-admin btn-ghost-admin">↺ Resetează</button>
         <button id="add-product-btn" class="btn-admin btn-primary-admin">+ Produs nou</button>
       </div>
     </div>
-
-    <input type="file" id="import-file-input" accept=".json" class="hidden">
 
     <div class="admin-table-wrap">
       <table class="admin-table" id="admin-table">
@@ -152,12 +148,14 @@
             <select id="pf-category" required>
               <option value="">-- Selectează categoria --</option>
             </select>
+            <input type="text" id="pf-category-new" class="hidden" placeholder="Numele noii categorii" style="margin-top:8px">
           </div>
           <div class="mform-group">
             <label>Subcategorie</label>
             <select id="pf-subcategory">
               <option value="">-- Fără subcategorie --</option>
             </select>
+            <input type="text" id="pf-subcategory-new" class="hidden" placeholder="Numele noii subcategorii" style="margin-top:8px">
           </div>
         </div>
 
