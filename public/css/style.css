@@ -1132,7 +1132,7 @@ em { font-style: italic; color: var(--gold-dark); }
   cursor: zoom-in;
   box-shadow: var(--shadow-md);
 }
-.product-gallery-main img { width: 100%; height: 100%; object-fit: cover; transition: .4s; }
+.product-gallery-main img { width: 100%; height: 100%; object-fit: cover; transition: opacity .4s, transform .1s ease-out; }
 .product-gallery-thumbs { display: flex; gap: 10px; }
 .product-thumb {
   width: 76px; height: 76px;
@@ -1904,7 +1904,7 @@ select:focus-visible, textarea:focus-visible {
 #catalog-grid { animation: fade-up .35s ease both; }
 
 /* ── Galerie produs: crossfade la schimbarea imaginii ── */
-.product-gallery-main img { transition: opacity .3s ease, transform .4s ease; }
+.product-gallery-main img { transition: opacity .3s ease, transform .1s ease-out; }
 
 @media (max-width: 600px) {
   .back-to-top { bottom: 18px; left: 18px; width: 42px; height: 42px; font-size: 16px; }

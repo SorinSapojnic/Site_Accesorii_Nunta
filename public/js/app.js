@@ -634,6 +634,27 @@ function renderProductPage(id) {
       <h3>Produse similare</h3>
       <div class="products-grid">${related.map(renderProductCard).join('')}</div>
     </div>` : ''}`;
+  initGalleryZoom();
+}
+
+// Lupă la hover pe poza principală — doar pe dispozitive cu mouse/trackpad real
+// (pe touch, gestul nativ de pinch-zoom e suficient și nu vrem conflict cu tap-ul).
+function initGalleryZoom() {
+  const wrap = document.querySelector('.product-gallery-main');
+  const img  = document.getElementById('gallery-main-img');
+  if (!wrap || !img || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  const ZOOM = 2.2;
+  wrap.addEventListener('mousemove', e => {
+    const rect = wrap.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width) * 100;
+    const y = ((e.clientY - rect.top) / rect.height) * 100;
+    img.style.transformOrigin = `${x}% ${y}%`;
+    img.style.transform = `scale(${ZOOM})`;
+  });
+  wrap.addEventListener('mouseleave', () => {
+    img.style.transform = 'scale(1)';
+    img.style.transformOrigin = 'center';
+  });
 }
 
 function switchGalleryImg(url, thumb) {
