@@ -908,6 +908,24 @@ em { font-style: italic; color: var(--gold-dark); }
   display: block;
   border: none;
 }
+.map-open-link {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  background: rgba(255,255,255,.92);
+  color: var(--primary);
+  font-size: .8rem;
+  font-weight: 500;
+  padding: 7px 14px;
+  border-radius: 999px;
+  box-shadow: var(--shadow-sm, 0 2px 8px rgba(0,0,0,.12));
+  text-decoration: none;
+  transition: background .2s, color .2s;
+}
+.map-open-link:hover {
+  background: var(--primary);
+  color: #fff;
+}
 /* Placeholder when no map is set */
 .map-placeholder {
   width: 100%;

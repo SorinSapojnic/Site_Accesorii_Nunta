@@ -10,6 +10,12 @@ public/uploads/
 # Comenzi (date clienți – nu se versionează)
 data/orders.json
 
+# Hash-ul parolei admin (nu se versionează — risc de brute-force offline)
+data/admin_pass.json
+
+# Fișiere încărcate (păstrăm .gitkeep dacă există)
+public/uploads/*
+
 # Logs
 *.log
 server.log
