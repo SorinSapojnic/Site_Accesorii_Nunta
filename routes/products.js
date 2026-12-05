@@ -1,26 +1,51 @@
 const express     = require('express');
 const path        = require('path');
 const requireAuth = require('../middleware/auth');
-const { readJSON, writeJSONAtomic } = require('../utils/jsonStore');
+const { readJSON, writeJSONAtomic, withFileLock } = require('../utils/jsonStore');
+const { pick, isValidUploadUrl } = require('../utils/sanitize');
 
 const router       = express.Router();
 const PRODUCTS_FILE = path.join(__dirname, '../data/products.json');
 
-// ── Citește produsele din fișier ──
+const ALLOWED_PRODUCT_FIELDS = [
+  'category', 'subcategory', 'title', 'priceNumeric', 'details', 'badge', 'isNew', 'imgUrl', 'imgUrl2',
+];
+const ALLOWED_BADGES = new Set(['', 'NEW', 'PROMO', 'SOLD OUT']);
+
 function readProducts() {
   const data = readJSON(PRODUCTS_FILE, []);
-  // Suportă ambele formate: { products: [...] } sau [...]
   return Array.isArray(data) ? data : (data.products || []);
 }
 
-// ── Salvează produsele în fișier (atomic) ──
 function writeProducts(products) {
-  // Păstrăm meta dacă există
   const existing = readJSON(PRODUCTS_FILE, {});
   const out = Array.isArray(existing)
     ? products
     : { ...existing, products, meta: { ...existing.meta, updatedAt: new Date().toISOString(), totalProducts: products.length } };
-  writeJSONAtomic(PRODUCTS_FILE, out);
+  return withFileLock(PRODUCTS_FILE, () => writeJSONAtomic(PRODUCTS_FILE, out));
+}
+
+// ── Validează și curăță un payload de produs venit din admin ──
+function sanitizeProductInput(raw) {
+  const p = pick(raw, ALLOWED_PRODUCT_FIELDS);
+
+  if (typeof p.title !== 'string' || !p.title.trim() || p.title.length > 200) return null;
+  if (typeof p.category !== 'string' || !p.category.trim() || p.category.length > 100) return null;
+  p.priceNumeric = Number(p.priceNumeric);
+  if (!Number.isFinite(p.priceNumeric) || p.priceNumeric < 0 || p.priceNumeric > 1_000_000) return null;
+  if (typeof p.imgUrl !== 'string' || !isValidUploadUrl(p.imgUrl)) return null;
+  if (p.imgUrl2 != null && p.imgUrl2 !== '' && !isValidUploadUrl(p.imgUrl2)) return null;
+  if (p.subcategory != null && (typeof p.subcategory !== 'string' || p.subcategory.length > 100)) return null;
+  if (p.details != null && (typeof p.details !== 'string' || p.details.length > 1000)) return null;
+  if (p.badge != null && !ALLOWED_BADGES.has(p.badge)) return null;
+
+  p.title = p.title.trim();
+  p.category = p.category.trim();
+  p.subcategory = p.subcategory ? p.subcategory.trim() : undefined;
+  p.details = p.details ? p.details.trim() : undefined;
+  p.isNew = !!p.isNew;
+  p.imgUrl2 = p.imgUrl2 || undefined;
+  return p;
 }
 
 // ── GET /api/products ── (public)
@@ -34,18 +59,18 @@ router.get('/', (req, res) => {
 });
 
 // ── POST /api/products ── (admin)
-router.post('/', requireAuth, (req, res) => {
+router.post('/', requireAuth, async (req, res) => {
   try {
-    const products = readProducts();
-    const p = req.body;
-    if (!p.title || !p.priceNumeric || !p.category || !p.imgUrl)
-      return res.status(400).json({ error: 'Câmpuri obligatorii lipsă' });
+    const p = sanitizeProductInput(req.body);
+    if (!p) return res.status(400).json({ error: 'Câmpuri obligatorii lipsă sau invalide' });
 
     p.id = 'prod_custom_' + Date.now();
     p.price    = p.priceNumeric + 'MDL';
     p.currency = 'MDL';
+
+    const products = readProducts();
     products.unshift(p);
-    writeProducts(products);
+    await writeProducts(products);
     res.status(201).json({ ok: true, product: p });
   } catch (err) {
     res.status(500).json({ error: 'Eroare la adăugarea produsului' });
@@ -53,7 +78,7 @@ router.post('/', requireAuth, (req, res) => {
 });
 
 // ── PUT /api/products/:id/move ── (admin – reordonare ↑/↓)
-router.put('/:id/move', requireAuth, (req, res) => {
+router.put('/:id/move', requireAuth, async (req, res) => {
   try {
     const { direction } = req.body;
     if (direction !== 'up' && direction !== 'down')
@@ -68,7 +93,7 @@ router.put('/:id/move', requireAuth, (req, res) => {
       return res.status(400).json({ error: 'Nu se poate muta mai departe' });
 
     [products[idx], products[swapIdx]] = [products[swapIdx], products[idx]];
-    writeProducts(products);
+    await writeProducts(products);
     res.json({ ok: true });
   } catch (err) {
     res.status(500).json({ error: 'Eroare la reordonare' });
@@ -76,17 +101,20 @@ router.put('/:id/move', requireAuth, (req, res) => {
 });
 
 // ── PUT /api/products/:id ── (admin)
-router.put('/:id', requireAuth, (req, res) => {
+router.put('/:id', requireAuth, async (req, res) => {
   try {
+    const p = sanitizeProductInput(req.body);
+    if (!p) return res.status(400).json({ error: 'Câmpuri obligatorii lipsă sau invalide' });
+
     const products = readProducts();
     const idx = products.findIndex(x => x.id === req.params.id);
     if (idx === -1) return res.status(404).json({ error: 'Produs negăsit' });
 
-    const updated = { ...products[idx], ...req.body };
+    const updated = { ...products[idx], ...p };
     updated.price    = updated.priceNumeric + 'MDL';
     updated.currency = 'MDL';
     products[idx] = updated;
-    writeProducts(products);
+    await writeProducts(products);
     res.json({ ok: true, product: updated });
   } catch (err) {
     res.status(500).json({ error: 'Eroare la actualizarea produsului' });
@@ -94,13 +122,13 @@ router.put('/:id', requireAuth, (req, res) => {
 });
 
 // ── DELETE /api/products/:id ── (admin)
-router.delete('/:id', requireAuth, (req, res) => {
+router.delete('/:id', requireAuth, async (req, res) => {
   try {
     let products = readProducts();
     const before = products.length;
     products = products.filter(x => x.id !== req.params.id);
     if (products.length === before) return res.status(404).json({ error: 'Produs negăsit' });
-    writeProducts(products);
+    await writeProducts(products);
     res.json({ ok: true });
   } catch (err) {
     res.status(500).json({ error: 'Eroare la ștergerea produsului' });

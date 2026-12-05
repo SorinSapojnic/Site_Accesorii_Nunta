@@ -1,7 +1,26 @@
 require('dotenv').config();
-const express = require('express');
-const path    = require('path');
-const cors    = require('cors');
+const express     = require('express');
+const path        = require('path');
+const cors        = require('cors');
+const helmet      = require('helmet');
+const hpp         = require('hpp');
+const rateLimit   = require('express-rate-limit');
+
+// ── Fail-fast pe secrete lipsă/slabe ──
+if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
+  console.error('FATAL: JWT_SECRET lipsește sau are sub 32 de caractere. Setează-l în .env.');
+  process.exit(1);
+}
+const fs = require('fs');
+const ADMIN_PASS_FILE = path.join(__dirname, 'data/admin_pass.json');
+if (!fs.existsSync(ADMIN_PASS_FILE)) {
+  if (!process.env.ADMIN_PASSWORD || process.env.ADMIN_PASSWORD.length < 12) {
+    console.error('FATAL: ADMIN_PASSWORD lipsește sau are sub 12 caractere. Setează-l în .env.');
+    process.exit(1);
+  }
+}
+
+const { antiPrototypePollution } = require('./utils/sanitize');
 
 const authRoutes      = require('./routes/auth');
 const productRoutes   = require('./routes/products');
@@ -11,11 +30,96 @@ const uploadRoutes    = require('./routes/upload');
 
 const app  = express();
 const PORT = process.env.PORT || 3000;
+const isProd = process.env.NODE_ENV === 'production';
 
-// ── Middleware ──
-app.use(cors());
-app.use(express.json({ limit: '5mb' }));
-app.use(express.static(path.join(__dirname, 'public')));
+app.set('trust proxy', 1);
+app.disable('x-powered-by');
+
+// ── Helmet: headere de securitate HTTP ──
+app.use(helmet({
+  hsts: { maxAge: 31536000, includeSubDomains: true, preload: true },
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'self'"],
+      // cdnjs.cloudflare.com: Cropper.js, folosit în admin pentru decuparea imaginilor
+      scriptSrc:  ["'self'", 'https://cdnjs.cloudflare.com'],
+      // Codul folosește atribute onclick="" statice, autorizate de dezvoltator (nu reflectă
+      // input brut necontrolat), de aceea permitem explicit doar inline event-handlers prin
+      // script-src-attr (CSP3), păstrând script-src strict (blochează <script> injectate,
+      // surse remote neautorizate și javascript:/data: URIs ca sursă de cod).
+      scriptSrcAttr: ["'unsafe-inline'"],
+      styleSrc:   ["'self'", "'unsafe-inline'", 'fonts.googleapis.com', 'https://cdnjs.cloudflare.com'],
+      fontSrc:    ["'self'", 'fonts.gstatic.com'],
+      // optim.tildacdn.one: CDN-ul sursă al imaginilor produselor importate inițial (date istorice)
+      imgSrc:     ["'self'", 'data:', 'blob:', 'https://optim.tildacdn.one'],
+      connectSrc: ["'self'"],
+      frameSrc:   ['https://www.google.com', 'https://maps.google.com'],
+      objectSrc:  ["'none'"],
+      baseUri:    ["'self'"],
+      formAction: ["'self'"],
+      frameAncestors: ["'none'"],
+      upgradeInsecureRequests: isProd ? [] : null,
+    },
+  },
+  crossOriginResourcePolicy: { policy: 'same-site' },
+}));
+app.use(helmet.referrerPolicy({ policy: 'strict-origin-when-cross-origin' }));
+app.use(helmet.permittedCrossDomainPolicies());
+app.use((req, res, next) => {
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  next();
+});
+
+// ── CORS Zero-Trust ──
+const allowedOrigin = process.env.ALLOWED_ORIGIN;
+app.use(cors({
+  origin(origin, callback) {
+    if (!isProd) return callback(null, true); // dev: permisiv
+    if (!origin) return callback(null, true); // request same-origin (fără header Origin, ex. curl/server-to-server)
+    if (origin === allowedOrigin) return callback(null, true);
+    return callback(new Error('Origine neautorizată'));
+  },
+  credentials: true,
+}));
+
+// Blochează cererile mutabile cu Origin necunoscut explicit prezent (CSRF cross-site)
+app.use((req, res, next) => {
+  if (!isProd) return next();
+  const mutable = ['POST', 'PUT', 'DELETE', 'PATCH'].includes(req.method);
+  const origin  = req.headers.origin;
+  if (mutable && origin && origin !== allowedOrigin) {
+    return res.status(403).json({ error: 'Origine neautorizată' });
+  }
+  next();
+});
+
+// ── Anti-DoS: limite payload (ruta de import bulk JSON a fost eliminată) ──
+app.use(express.json({ limit: '50kb' }));
+app.use(express.urlencoded({ extended: true, limit: '50kb' }));
+app.use(hpp());
+app.use(antiPrototypePollution);
+
+// ── Rate limiting global pentru toate rutele API ──
+app.use('/api/', rateLimit({
+  windowMs: 60 * 1000,
+  max: 120,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Prea multe cereri. Încearcă din nou peste un minut.' },
+}));
+
+// ── Blochează accesul la fișiere/directoare neintenționat expuse ──
+app.use((req, res, next) => {
+  const p = req.path.toLowerCase();
+  const blockedDirs = ['/data/', '/utils/', '/routes/', '/middleware/'];
+  const blockedFiles = ['/package.json', '/package-lock.json', '/ecosystem.config.js', '/server.js', '/.env'];
+  if (blockedDirs.some(d => p.startsWith(d)) || blockedFiles.includes(p) || p.split('/').some(seg => seg.startsWith('.') && seg.length > 1)) {
+    return res.status(404).json({ error: 'Not found' });
+  }
+  next();
+});
+
+app.use(express.static(path.join(__dirname, 'public'), { dotfiles: 'deny' }));
 
 // ── API Routes ──
 app.use('/api/auth',       authRoutes);
@@ -27,6 +131,13 @@ app.use('/api/upload',    uploadRoutes);
 // ── SPA fallback (toate rutele necunoscute → index.html) ──
 app.get('*', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
+});
+
+// ── Global error handler: nu scurge detalii interne ──
+app.use((err, req, res, next) => {
+  console.error('Unhandled error:', err);
+  if (res.headersSent) return next(err);
+  res.status(err.status || 500).json({ error: 'Eroare internă de server' });
 });
 
 // ── Start ──

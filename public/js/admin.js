@@ -58,7 +58,7 @@ function authHeaders() {
 
 async function apiRequest(url, options = {}) {
   const res = await fetch(url, { ...options, headers: authHeaders() });
-  if (res.status === 401) { logout(); return null; }
+  if (res.status === 401 || res.status === 403) { logout(); return null; }
   return res;
 }
 
@@ -315,6 +315,7 @@ async function confirmCrop() {
         headers: { 'Authorization': `Bearer ${authToken}` },
         body:    formData,
       });
+      if (res.status === 401 || res.status === 403) { logout(); return; }
       const data = await res.json();
       if (data.ok) {
         const fieldNum = cropTargetField.replace('img', '');
