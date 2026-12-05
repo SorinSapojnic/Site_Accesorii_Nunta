@@ -50,8 +50,10 @@ app.use(helmet({
       scriptSrcAttr: ["'unsafe-inline'"],
       styleSrc:   ["'self'", "'unsafe-inline'", 'fonts.googleapis.com', 'https://cdnjs.cloudflare.com'],
       fontSrc:    ["'self'", 'fonts.gstatic.com'],
-      // optim.tildacdn.one: CDN-ul sursă al imaginilor produselor importate inițial (date istorice)
-      imgSrc:     ["'self'", 'data:', 'blob:', 'https://optim.tildacdn.one'],
+      // optim.tildacdn.one: CDN-ul de resize al imaginilor produselor importate inițial (date istorice).
+      // static.tildacdn.one: la o variantă de decupaj necache-uită încă, optim.tildacdn.one redirecționează
+      // (302) spre acest host cu imaginea originală — fără el în whitelist, browserul blochează redirectul.
+      imgSrc:     ["'self'", 'data:', 'blob:', 'https://optim.tildacdn.one', 'https://static.tildacdn.one'],
       connectSrc: ["'self'"],
       frameSrc:   ['https://www.google.com', 'https://maps.google.com'],
       objectSrc:  ["'none'"],
