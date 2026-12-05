@@ -293,3 +293,175 @@ input, select, textarea { font-family: inherit; font-size: 14px; }
   .admin-table th:nth-child(6),
   .admin-table td:nth-child(6) { display: none; }
 }
+
+/* ═══════════════ Admin Tabs Navigation ═══════════════ */
+.admin-tabs-nav {
+  background: var(--white);
+  border-bottom: 2px solid var(--border-light);
+  position: sticky;
+  top: 60px;
+  z-index: 40;
+}
+.admin-tabs-nav-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  gap: 4px;
+}
+.admin-tab-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 20px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-muted);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -2px;
+  transition: .2s;
+}
+.admin-tab-btn:hover { color: var(--primary); background: var(--gold-light); }
+.admin-tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+.new-orders-badge {
+  background: var(--error);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  min-width: 18px;
+  height: 18px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 5px;
+}
+
+/* ═══════════════ Orders List ═══════════════ */
+.orders-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.order-card {
+  background: var(--white);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.order-card-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 20px;
+  background: var(--cream);
+  border-bottom: 1px solid var(--border-light);
+  flex-wrap: wrap;
+}
+
+.order-id {
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--primary-dark);
+  font-family: 'Cormorant Garamond', serif;
+}
+
+.order-date {
+  font-size: 12px;
+  color: var(--text-muted);
+  flex: 1;
+}
+
+.order-status-select {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 6px 10px;
+  background: var(--white);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+  transition: .2s;
+}
+.order-status-select:focus { border-color: var(--gold); }
+.order-status-select.status-nou { color: #2563eb; border-color: #bfdbfe; background: #eff6ff; }
+.order-status-select.status-confirmat { color: var(--success); border-color: #bbf7d0; background: #f0fdf4; }
+.order-status-select.status-livrat { color: var(--primary-dark); border-color: var(--gold); background: var(--gold-light); }
+.order-status-select.status-anulat { color: var(--error); border-color: #fecaca; background: #fef2f2; }
+
+.order-card-body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.order-client-info,
+.order-products-info {
+  padding: 16px 20px;
+}
+
+.order-client-info {
+  border-right: 1px solid var(--border-light);
+}
+
+.order-info-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.order-client-row {
+  font-size: 13px;
+  color: var(--text);
+  margin-bottom: 5px;
+  line-height: 1.4;
+}
+.order-client-row span { color: var(--text-muted); }
+.order-client-row a { color: var(--primary); font-weight: 600; }
+
+.order-product-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--text);
+  margin-bottom: 4px;
+  gap: 8px;
+}
+.order-product-row span { color: var(--text-muted); font-size: 12px; white-space: nowrap; }
+
+.order-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 12px 20px;
+  border-top: 1px solid var(--border-light);
+  gap: 16px;
+  background: var(--cream);
+}
+
+.order-total-text {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--primary-dark);
+}
+
+.orders-empty {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-muted);
+  font-size: 15px;
+}
+
+@media (max-width: 768px) {
+  .order-card-body { grid-template-columns: 1fr; }
+  .order-client-info { border-right: none; border-bottom: 1px solid var(--border-light); }
+  .order-card-header { gap: 8px; }
+}

@@ -1,8 +1,8 @@
 const express = require('express');
 const bcrypt  = require('bcryptjs');
 const jwt     = require('jsonwebtoken');
-const fs      = require('fs');
 const path    = require('path');
+const { readJSON, writeJSONAtomic } = require('../utils/jsonStore');
 
 const router    = express.Router();
 const PASS_FILE = path.join(__dirname, '../data/admin_pass.json');
@@ -10,13 +10,12 @@ const SECRET    = () => process.env.JWT_SECRET || 'secret';
 
 // Citește hash-ul parolei (sau generează din .env dacă nu există)
 function getPassHash() {
-  if (fs.existsSync(PASS_FILE)) {
-    return JSON.parse(fs.readFileSync(PASS_FILE, 'utf-8')).hash;
-  }
+  const data = readJSON(PASS_FILE, null);
+  if (data) return data.hash;
   // Prima rulare: hash din .env sau default
   const plain = process.env.ADMIN_PASSWORD || 'Nunta2024';
   const hash  = bcrypt.hashSync(plain, 10);
-  fs.writeFileSync(PASS_FILE, JSON.stringify({ hash }), 'utf-8');
+  writeJSONAtomic(PASS_FILE, { hash });
   return hash;
 }
 
@@ -41,7 +40,7 @@ router.post('/change-password', requireAuth, (req, res) => {
     return res.status(400).json({ error: 'Parola prea scurtă (minim 6 caractere)' });
 
   const hash = bcrypt.hashSync(newPassword, 10);
-  fs.writeFileSync(PASS_FILE, JSON.stringify({ hash }), 'utf-8');
+  writeJSONAtomic(PASS_FILE, { hash });
   res.json({ ok: true });
 });
 

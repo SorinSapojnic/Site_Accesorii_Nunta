@@ -655,6 +655,7 @@ em { font-style: italic; color: var(--gold-dark); }
 }
 .badge-promo { background: var(--gold-dark); }
 .badge-stoc0 { background: var(--text-muted); }
+.badge-soldout { background: var(--text-muted); }
 .product-body {
   padding: 16px 18px;
   flex: 1;
@@ -680,7 +681,7 @@ em { font-style: italic; color: var(--gold-dark); }
 }
 .product-title:hover { color: var(--primary); }
 .product-details { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
-.product-sku { font-size: 10.5px; color: var(--border); margin-top: auto; padding-top: 6px; }
+.product-sku { font-size: 10.5px; color: var(--text-muted); margin-top: auto; padding-top: 6px; }
 .product-footer {
   display: flex;
   align-items: center;
@@ -712,6 +713,22 @@ em { font-style: italic; color: var(--gold-dark); }
 }
 .add-to-cart-btn.added {
   background: linear-gradient(135deg, var(--success) 0%, #3d6b3d 100%);
+}
+.add-to-cart-btn.soldout,
+.add-to-cart-btn:disabled {
+  background: var(--text-muted);
+  cursor: not-allowed;
+  box-shadow: none;
+}
+.add-to-cart-btn.soldout:hover,
+.add-to-cart-btn:disabled:hover {
+  transform: none;
+  box-shadow: none;
+}
+.product-card.is-soldout .product-img-primary,
+.product-card.is-soldout .product-img-secondary {
+  opacity: .55;
+  filter: grayscale(.3);
 }
 
 /* ── Benefits ── */
@@ -1124,7 +1141,7 @@ em { font-style: italic; color: var(--gold-dark); }
   font-weight: 500;
   line-height: 1.2;
 }
-.product-info-sku { font-size: 12px; color: var(--text-muted); }
+.product-info-sku { font-size: 12.5px; font-weight: 600; color: var(--text-muted); letter-spacing: .03em; }
 .product-info-details {
   font-size: 14px;
   color: var(--text-muted);
@@ -1165,6 +1182,32 @@ em { font-style: italic; color: var(--gold-dark); }
   border-right: 1px solid var(--border);
 }
 .add-to-cart-full { flex: 1; padding: 14px 28px; }
+.product-soldout-msg {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-muted);
+  background: var(--cream-2);
+  border: 1.5px solid var(--border);
+  border-radius: 50px;
+  padding: 12px 24px;
+  width: fit-content;
+}
+.delivery-other-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  color: var(--text-muted);
+  background: var(--gold-light);
+  border: 1px solid var(--gold);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  line-height: 1.6;
+  margin-top: -4px;
+}
 .product-delivery-note {
   display: flex;
   align-items: center;

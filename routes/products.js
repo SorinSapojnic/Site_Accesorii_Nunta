@@ -1,30 +1,26 @@
 const express     = require('express');
-const fs          = require('fs');
 const path        = require('path');
 const requireAuth = require('../middleware/auth');
+const { readJSON, writeJSONAtomic } = require('../utils/jsonStore');
 
 const router       = express.Router();
 const PRODUCTS_FILE = path.join(__dirname, '../data/products.json');
 
 // ── Citește produsele din fișier ──
 function readProducts() {
-  const raw  = fs.readFileSync(PRODUCTS_FILE, 'utf-8');
-  const data = JSON.parse(raw);
+  const data = readJSON(PRODUCTS_FILE, []);
   // Suportă ambele formate: { products: [...] } sau [...]
   return Array.isArray(data) ? data : (data.products || []);
 }
 
-// ── Salvează produsele în fișier ──
+// ── Salvează produsele în fișier (atomic) ──
 function writeProducts(products) {
   // Păstrăm meta dacă există
-  let existing = {};
-  try {
-    existing = JSON.parse(fs.readFileSync(PRODUCTS_FILE, 'utf-8'));
-  } catch {}
+  const existing = readJSON(PRODUCTS_FILE, {});
   const out = Array.isArray(existing)
     ? products
     : { ...existing, products, meta: { ...existing.meta, updatedAt: new Date().toISOString(), totalProducts: products.length } };
-  fs.writeFileSync(PRODUCTS_FILE, JSON.stringify(out, null, 2), 'utf-8');
+  writeJSONAtomic(PRODUCTS_FILE, out);
 }
 
 // ── GET /api/products ── (public)
@@ -34,6 +30,19 @@ router.get('/', (req, res) => {
     res.json({ products, total: products.length });
   } catch (err) {
     res.status(500).json({ error: 'Eroare la citirea produselor' });
+  }
+});
+
+// ── POST /api/products/import ── (admin – bulk import)
+router.post('/import', requireAuth, (req, res) => {
+  try {
+    const { products } = req.body;
+    if (!Array.isArray(products) || !products.length)
+      return res.status(400).json({ error: 'Format invalid' });
+    writeProducts(products);
+    res.json({ ok: true, total: products.length });
+  } catch (err) {
+    res.status(500).json({ error: 'Eroare la import' });
   }
 });
 
@@ -53,6 +62,29 @@ router.post('/', requireAuth, (req, res) => {
     res.status(201).json({ ok: true, product: p });
   } catch (err) {
     res.status(500).json({ error: 'Eroare la adăugarea produsului' });
+  }
+});
+
+// ── PUT /api/products/:id/move ── (admin – reordonare ↑/↓)
+router.put('/:id/move', requireAuth, (req, res) => {
+  try {
+    const { direction } = req.body;
+    if (direction !== 'up' && direction !== 'down')
+      return res.status(400).json({ error: 'Direction trebuie să fie "up" sau "down"' });
+
+    const products = readProducts();
+    const idx = products.findIndex(x => x.id === req.params.id);
+    if (idx === -1) return res.status(404).json({ error: 'Produs negăsit' });
+
+    const swapIdx = direction === 'up' ? idx - 1 : idx + 1;
+    if (swapIdx < 0 || swapIdx >= products.length)
+      return res.status(400).json({ error: 'Nu se poate muta mai departe' });
+
+    [products[idx], products[swapIdx]] = [products[swapIdx], products[idx]];
+    writeProducts(products);
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(500).json({ error: 'Eroare la reordonare' });
   }
 });
 
@@ -85,19 +117,6 @@ router.delete('/:id', requireAuth, (req, res) => {
     res.json({ ok: true });
   } catch (err) {
     res.status(500).json({ error: 'Eroare la ștergerea produsului' });
-  }
-});
-
-// ── POST /api/products/import ── (admin – bulk import)
-router.post('/import', requireAuth, (req, res) => {
-  try {
-    const { products } = req.body;
-    if (!Array.isArray(products) || !products.length)
-      return res.status(400).json({ error: 'Format invalid' });
-    writeProducts(products);
-    res.json({ ok: true, total: products.length });
-  } catch (err) {
-    res.status(500).json({ error: 'Eroare la import' });
   }
 });
 

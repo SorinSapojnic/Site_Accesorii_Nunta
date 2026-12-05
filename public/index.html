@@ -5,6 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Accesorii Nuntă – Chișinău</title>
   <meta name="description" content="Accesorii nuntă de calitate în Chișinău. Lumânări, buchete, pahare, invitații și multe altele. Livrare în toată Moldova.">
+  <meta name="keywords" content="accesorii nuntă, Chișinău, Moldova, lumânări nuntă, buchete, pahare nuntă, invitații nuntă">
+  <meta property="og:title" content="Accesorii Nuntă – Chișinău">
+  <meta property="og:description" content="Accesorii nuntă de calitate în Chișinău. Lumânări, buchete, pahare, invitații și multe altele. Livrare în toată Moldova.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ro_MD">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,600&family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -250,21 +256,14 @@
             </div>
           </div>
 
-          <!-- ⬇ ÎNLOCUIEȘTE src="" cu link-ul tău de pe Google Maps (Embed) -->
           <div class="map-frame-wrap">
-            <div class="map-placeholder" id="map-placeholder">
-              <div class="map-placeholder-icon">🗺️</div>
-              <p><strong>Harta Google Maps</strong><br>Adaugă link-ul tău din Google Maps în fișierul <code>index.html</code>, secțiunea <code>map-frame-wrap</code></p>
-            </div>
-            <!-- Când ai link-ul, șterge div-ul de mai sus și decomentează iframe-ul de jos: -->
-            <!--
             <iframe
-              src="PUNE_AICI_LINK_EMBED_GOOGLE_MAPS"
+              src="https://maps.google.com/maps?q=47.0245117,28.8324922&z=15&output=embed"
               allowfullscreen=""
               loading="lazy"
-              referrerpolicy="no-referrer-when-downgrade">
+              referrerpolicy="no-referrer-when-downgrade"
+              style="width:100%;height:100%;border:0;border-radius:inherit">
             </iframe>
-            -->
           </div>
         </div>
       </div>
@@ -355,6 +354,9 @@
                   <option value="Chișinău">Chișinău (livrare 100 MDL / gratuit la 500+ MDL)</option>
                   <option value="Alta">Altă localitate (prin poștă/curier, contra-cost)</option>
                 </select>
+              </div>
+              <div id="delivery-other-note" class="delivery-other-note hidden">
+                📦 Livrare prin curier pe întreg teritoriul Republicii Moldova. Costul livrării se confirmă telefonic în funcție de localitate.
               </div>
               <div class="form-group">
                 <label for="f-address">Adresa <span class="req">*</span></label>

@@ -13,6 +13,9 @@ let editingId       = null;
 let confirmCallback = null;
 let authToken       = sessionStorage.getItem('admin_token') || null;
 
+let allOrders       = [];
+let filteredOrders  = [];
+
 // ══════════════════════════════════════════════
 // INIT
 // ══════════════════════════════════════════════
@@ -68,7 +71,7 @@ function logout() {
 function showApp() {
   document.getElementById('login-screen').classList.add('hidden');
   document.getElementById('admin-app').classList.remove('hidden');
-  Promise.all([loadProducts(), loadCategories()]).then(() => {
+  Promise.all([loadProducts(), loadCategories(), loadOrders()]).then(() => {
     populateCatFilter();
     applyAdminFilters();
   });
@@ -122,6 +125,19 @@ async function apiImportProducts(products) {
     method: 'POST', body: JSON.stringify({ products }),
   });
   return res ? await res.json() : null;
+}
+
+async function loadOrders() {
+  try {
+    const res = await apiRequest('/api/orders');
+    if (!res) return;
+    const data = await res.json();
+    allOrders = data.orders || [];
+    updateOrdersBadge();
+  } catch {
+    allOrders = [];
+    showAdminToast('Nu s-au putut încărca comenzile!', 'error');
+  }
 }
 
 // ══════════════════════════════════════════════
@@ -212,6 +228,23 @@ function bindAdminEvents() {
     document.getElementById('confirm-overlay').classList.add('hidden');
     if (confirmCallback) { confirmCallback(); confirmCallback = null; }
   });
+
+  // Tabs: Produse / Comenzi
+  document.querySelectorAll('.admin-tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tab = btn.dataset.tab;
+      document.querySelectorAll('.admin-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      document.getElementById('tab-products').classList.toggle('hidden', tab !== 'products');
+      document.getElementById('tab-orders').classList.toggle('hidden', tab !== 'orders');
+      if (tab === 'orders') loadOrders().then(renderOrdersList);
+    });
+  });
+
+  // Orders tab
+  document.getElementById('refresh-orders-btn')?.addEventListener('click', () => {
+    loadOrders().then(renderOrdersList);
+  });
+  document.getElementById('orders-status-filter')?.addEventListener('change', renderOrdersList);
 }
 
 // ══════════════════════════════════════════════
@@ -566,6 +599,8 @@ function renderTable() {
       <td>${badgeHtml}</td>
       <td>
         <div class="action-btns">
+          <button class="btn-admin btn-ghost-admin btn-icon-admin" onclick="moveProduct('${esc(p.id)}','up')" title="Mută sus">↑</button>
+          <button class="btn-admin btn-ghost-admin btn-icon-admin" onclick="moveProduct('${esc(p.id)}','down')" title="Mută jos">↓</button>
           <button class="btn-admin btn-ghost-admin btn-icon-admin" onclick="openModal('${esc(p.id)}')" title="Editează">✏️</button>
           <button class="btn-admin btn-icon-admin" style="color:#C0392B;border:1px solid #f5c6c6" onclick="deleteProduct('${esc(p.id)}')" title="Șterge">🗑️</button>
         </div>
@@ -574,6 +609,20 @@ function renderTable() {
   }).join('');
 
   renderAdminPagination(totalPages);
+}
+
+async function moveProduct(id, direction) {
+  const res  = await apiRequest(`/api/products/${id}/move`, {
+    method: 'PUT', body: JSON.stringify({ direction }),
+  });
+  const data = await res?.json();
+  if (data?.ok) {
+    await loadProducts();
+    applyAdminFilters();
+    showAdminToast(direction === 'up' ? '↑ Produs mutat sus!' : '↓ Produs mutat jos!', 'success');
+  } else {
+    showAdminToast(data?.error || 'Eroare la reordonare!', 'error');
+  }
 }
 
 function renderAdminPagination(totalPages) {
@@ -743,6 +792,132 @@ async function deleteProduct(id) {
       showAdminToast('Produs șters!', 'success');
     } else {
       showAdminToast('Eroare la ștergere!', 'error');
+    }
+  });
+}
+
+// ══════════════════════════════════════════════
+// ORDERS (COMENZI)
+// ══════════════════════════════════════════════
+const ORDER_STATUS_CLASS = {
+  'Nouă':       'status-nou',
+  'Confirmată': 'status-confirmat',
+  'Livrată':    'status-livrat',
+  'Anulată':    'status-anulat',
+};
+
+function updateOrdersBadge() {
+  const newCount = allOrders.filter(o => o.status === 'Nouă').length;
+  const badge = document.getElementById('orders-new-badge');
+  if (badge) {
+    badge.textContent = newCount;
+    badge.classList.toggle('hidden', newCount === 0);
+  }
+}
+
+function renderOrdersList() {
+  const listEl = document.getElementById('orders-list');
+  const countEl = document.getElementById('orders-total-count');
+  const filter = document.getElementById('orders-status-filter')?.value || '';
+  if (!listEl) return;
+
+  filteredOrders = filter ? allOrders.filter(o => o.status === filter) : allOrders;
+  if (countEl) countEl.textContent = filteredOrders.length;
+
+  if (!filteredOrders.length) {
+    listEl.innerHTML = `<div class="orders-empty">📋 Nu există comenzi${filter ? ` cu statusul "${esc(filter)}"` : ''}.</div>`;
+    return;
+  }
+
+  listEl.innerHTML = filteredOrders.map(renderOrderCard).join('');
+}
+
+function renderOrderCard(order) {
+  const date = new Date(order.createdAt).toLocaleString('ro-RO', {
+    day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit',
+  });
+
+  const statusClass = ORDER_STATUS_CLASS[order.status] || '';
+  const statusOptions = ['Nouă', 'Confirmată', 'Livrată', 'Anulată']
+    .map(s => `<option value="${s}"${s === order.status ? ' selected' : ''}>${s}</option>`)
+    .join('');
+
+  const productsHtml = (order.items || []).map(i => `
+    <div class="order-product-row">
+      <span>${esc(i.title)}</span>
+      <span>x${i.qty} &nbsp; ${i.price * i.qty} MDL</span>
+    </div>`).join('');
+
+  const emailHtml = order.customerEmail
+    ? `<div class="order-client-row"><span>Email: </span><a href="mailto:${esc(order.customerEmail)}">${esc(order.customerEmail)}</a></div>`
+    : '';
+  const noteHtml = order.customerNotes
+    ? `<div class="order-client-row"><span>Note: </span>${esc(order.customerNotes)}</div>`
+    : '';
+
+  return `
+    <div class="order-card" data-order-id="${esc(order.id)}">
+      <div class="order-card-header">
+        <div class="order-id">${esc(order.id)}</div>
+        <div class="order-date">${date}</div>
+        <select class="order-status-select ${statusClass}" onchange="updateOrderStatus('${esc(order.id)}', this)">
+          ${statusOptions}
+        </select>
+        <button class="btn-admin btn-icon-admin" style="color:#C0392B;border:1px solid #f5c6c6"
+                onclick="deleteOrder('${esc(order.id)}')" title="Șterge comanda">🗑️</button>
+      </div>
+      <div class="order-card-body">
+        <div class="order-client-info">
+          <div class="order-info-label">📋 Date client</div>
+          <div class="order-client-row"><strong>${esc(order.customerName)}</strong></div>
+          <div class="order-client-row"><span>Telefon: </span><a href="tel:${esc(order.customerPhone)}">${esc(order.customerPhone)}</a></div>
+          ${emailHtml}
+          <div class="order-client-row"><span>Localitate: </span>${esc(order.customerCity)}</div>
+          <div class="order-client-row"><span>Adresă: </span>${esc(order.customerAddress)}</div>
+          ${noteHtml}
+        </div>
+        <div class="order-products-info">
+          <div class="order-info-label">🛍️ Produse</div>
+          ${productsHtml}
+        </div>
+      </div>
+      <div class="order-card-footer">
+        <div class="order-total-text">Total: ${esc(String(order.total))}</div>
+      </div>
+    </div>`;
+}
+
+async function updateOrderStatus(id, selectEl) {
+  const status = selectEl.value;
+  const prevOrder = allOrders.find(o => o.id === id);
+  const prevStatus = prevOrder?.status;
+
+  const res  = await apiRequest(`/api/orders/${id}/status`, {
+    method: 'PUT', body: JSON.stringify({ status }),
+  });
+  const data = await res?.json();
+  if (data?.ok) {
+    if (prevOrder) prevOrder.status = status;
+    selectEl.className = `order-status-select ${ORDER_STATUS_CLASS[status] || ''}`;
+    updateOrdersBadge();
+    showAdminToast(`Status actualizat: ${status}`, 'success');
+  } else {
+    showAdminToast(data?.error || 'Eroare la actualizarea statusului!', 'error');
+    if (prevStatus) selectEl.value = prevStatus;
+  }
+}
+
+async function deleteOrder(id) {
+  showConfirm('Ștergi comanda? Această acțiune nu poate fi anulată.', async () => {
+    const res  = await apiRequest(`/api/orders/${id}`, { method: 'DELETE' });
+    const data = await res?.json();
+    if (data?.ok) {
+      allOrders = allOrders.filter(o => o.id !== id);
+      renderOrdersList();
+      updateOrdersBadge();
+      showAdminToast('Comanda a fost ștearsă!', 'success');
+    } else {
+      showAdminToast(data?.error || 'Eroare la ștergere!', 'error');
     }
   });
 }

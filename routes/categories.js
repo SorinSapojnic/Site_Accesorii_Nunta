@@ -1,17 +1,16 @@
 const express = require('express');
-const fs      = require('fs');
 const path    = require('path');
 const requireAuth = require('../middleware/auth');
+const { readJSON, writeJSONAtomic } = require('../utils/jsonStore');
 
 const router   = express.Router();
 const CATS_FILE = path.join(__dirname, '../data/categories.json');
 
 function readCats() {
-  try { return JSON.parse(fs.readFileSync(CATS_FILE, 'utf8')); }
-  catch { return { categories: [] }; }
+  return readJSON(CATS_FILE, { categories: [] });
 }
 function saveCats(data) {
-  fs.writeFileSync(CATS_FILE, JSON.stringify(data, null, 2), 'utf8');
+  writeJSONAtomic(CATS_FILE, data);
 }
 
 // GET /api/categories — public

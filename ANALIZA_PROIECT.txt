@@ -1,0 +1,413 @@
+════════════════════════════════════════════════════════════════
+  ANALIZA COMPLETĂ – Site Accesorii Nuntă (Chișinău)
+  Generată pentru creare prompt de continuare
+════════════════════════════════════════════════════════════════
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1. DESCRIERE GENERALĂ
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Tip: Magazin online de accesorii nuntă
+Piață: Chișinău, Republica Moldova
+Monedă: MDL (lei moldovenești)
+Contact: +373 69 488 656
+Email comenzi: nicolae.grincu@mail.ru
+
+Funcționalitate principală:
+- Vitrina de produse cu categorii și filtre
+- Coș de cumpărături (localStorage)
+- Checkout cu trimitere comandă prin email
+- Panou de administrare protejat cu parolă
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+2. STRUCTURA FIȘIERELOR
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+/
+├── server.js                  → Server Express.js principal
+├── package.json               → Dependențe NPM
+├── render.yaml                → Config deploy Render.com
+├── .env.example               → Variabile de mediu (template)
+├── GHID_PORNIRE.txt           → Instrucțiuni setup
+├── CNAME                      → DNS pentru GitHub Pages
+│
+├── routes/
+│   ├── auth.js                → POST /api/auth/login, change-password
+│   ├── products.js            → GET/POST/PUT/DELETE /api/products
+│   ├── orders.js              → POST /api/orders (trimite email)
+│   ├── categories.js          → CRUD /api/categories
+│   └── upload.js              → POST /api/upload (imagini)
+│
+├── middleware/
+│   └── auth.js                → Verificare JWT Bearer token
+│
+├── data/
+│   ├── products.json          → Baza de date produse (JSON file)
+│   ├── categories.json        → Baza de date categorii
+│   └── admin_pass.json        → Hash bcrypt parolă admin
+│
+└── public/
+    ├── index.html             → SPA frontend (site client)
+    ├── admin.html             → Panou administrare
+    ├── css/
+    │   ├── style.css          → Stylesheet site client
+    │   └── admin.css          → Stylesheet admin
+    ├── js/
+    │   ├── app.js             → Logica frontend client
+    │   └── admin.js           → Logica frontend admin
+    └── uploads/               → Imagini produse uploadate (ignorat în git)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+3. STACK TEHNIC
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Backend:
+  - Node.js + Express.js
+  - bcryptjs (hashing parolă)
+  - jsonwebtoken (JWT, 12h expirare)
+  - nodemailer (trimitere email comenzi)
+  - multer (upload imagini, max 15MB)
+  - cors, dotenv
+  - Stocare date: fișiere JSON locale (NU bază de date)
+
+Frontend:
+  - HTML/CSS/JS pur (fără framework)
+  - Single Page Application (SPA) cu views: home, catalog, product, checkout, success
+  - History API pentru navigare / buton back
+  - Coș în localStorage
+  - Cropperjs 1.6.2 (admin – decupare imagini)
+  - Google Fonts: Cormorant Garamond + Jost
+
+Deploy:
+  - Render.com (render.yaml configurat)
+  - GitHub cu CNAME (domeniu custom)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+4. API ENDPOINTS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+PUBLIC (fără autentificare):
+  GET  /api/products              → { products: [...], total: N }
+  GET  /api/categories            → { categories: [...] }
+  POST /api/orders                → Plasare comandă + trimitere email
+  POST /api/auth/login            → { token } JWT
+
+PROTEJAT (Bearer JWT):
+  POST   /api/products            → Adaugă produs
+  PUT    /api/products/:id        → Editează produs
+  DELETE /api/products/:id        → Șterge produs
+  POST   /api/products/import     → Import bulk JSON
+  POST   /api/auth/change-password → Schimbare parolă
+  POST   /api/upload              → Upload imagine → { ok, url }
+
+  CRUD /api/categories:
+    POST   /api/categories              → Adaugă categorie
+    PUT    /api/categories/:name        → Redenumește categorie
+    DELETE /api/categories/:name        → Șterge categorie
+    POST   /api/categories/:name/subcategories         → Adaugă subcategorie
+    DELETE /api/categories/:name/subcategories/:sub    → Șterge subcategorie
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+5. STRUCTURA UNUI PRODUS (products.json)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+{
+  "id": "prod_custom_...",       // string unic
+  "title": "Titlu produs",
+  "price": "350MDL",             // string formatat
+  "priceNumeric": 350,           // number pentru calcule
+  "currency": "MDL",
+  "category": "Lumânări",
+  "subcategory": "Lumânări din ceară",
+  "badge": "NEW" | "PROMO" | "SOLD OUT" | null,
+  "isNew": true | false,
+  "details": "Descriere scurtă",
+  "imgUrl": "/uploads/img_...",  // imagine principală
+  "imgUrl2": "/uploads/img_..." | null  // imagine secundară (hover)
+}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+6. CATEGORII EXISTENTE (categories.json)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Lumânări
+   - Lumânări din ceară
+   - Lumânări din parafină
+   - Lumânări pentru botez
+   - Panglică pentru lumânări
+
+2. Set legat mâinile
+   - Set legat mâinile
+
+3. Prosoape
+   - Prosoave tradiționale pentru nași
+
+4. Legături
+   - Legături pentru nași și vornicei
+
+5. Buchete
+   - Buchete miri/nași/vornicei
+   - Buchetul miresei și coronițe
+
+6. Pahare
+   - Pahare pentru miri și nași
+
+7. Cutii și boluri
+   - Cutii/căsuțe și boluri pentru plicuri
+
+8. Invitații
+   - Invitații pentru nuntă
+
+9. Plicuri și panou
+   - Plicuri/Panou informativ/Numere mese
+
+10. Decor auto
+    - Decor auto
+
+11. Cutii verighete
+    - Cutii pentru verighete
+
+12. Set despodobire
+    - Set despodobirea miresei / Șorțuri / Eșarfe
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+7. DESIGN SYSTEM (style.css)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Paleta de culori (CSS variables):
+  --primary:        #7D5A4F   (maro-roșu, culoare principală)
+  --primary-dark:   #5C3D33   (maro închis)
+  --primary-light:  #EDE0DB   (maro deschis)
+  --gold:           #C8A96A   (auriu)
+  --gold-dark:      #A07840   (auriu închis)
+  --gold-light:     #F7EDD8   (auriu deschis)
+  --gold-shine:     #EDD49A   (auriu strălucitor)
+  --cream:          #FDFAF5   (crem principal)
+  --cream-2:        #F5F0E8
+  --cream-3:        #EDE6D9
+  --text:           #2A1F1A   (text principal)
+  --text-muted:     #8A7B72   (text secundar)
+  --border:         #E0D4CA
+  --success:        #5A8A5A
+  --error:          #C0392B
+
+Fonturi:
+  - Cormorant Garamond (serif) → titluri, prețuri, logo
+  - Jost (sans-serif) → text corp, butoane, navigare
+
+Breakpoints responsive:
+  - max-width: 1100px (tableta mare)
+  - max-width: 900px (tableta)
+  - max-width: 768px (mobil)
+  - max-width: 480px (mobil mic)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+8. VIEWS / PAGINI (SPA)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+#view-home (Acasă):
+  - Hero secțiune full-screen cu gradient întunecat + inele decorative
+  - Secțiunea categorii (grid cu carduri iconuri)
+  - Secțiunea produse noi (max 8, filtrate cu isNew=true)
+  - Secțiunea avantaje (4 carduri: livrare, ramburs, calitate, Moldova)
+  - Secțiunea contact (telefon, locație, program, Viber/WhatsApp)
+  - Secțiunea hartă Google Maps (placeholder, necompletată încă)
+
+#view-catalog (Catalog):
+  - Layout 2 coloane: sidebar filtru + grid produse
+  - Sidebar: categorii cu subcategorii accordion, search
+  - Topbar: breadcrumb + număr rezultate + sortare
+  - Grid: 24 produse/pagină, paginare
+  - Sortare: implicit, preț crescător/descrescător, noutăți, A-Z
+
+#view-product (Produs):
+  - Galerie imagine principală + miniaturi (hover)
+  - Info: categorie, titlu, SKU, detalii, preț
+  - Selector cantitate + buton Adaugă în coș
+  - Notă livrare dinamică (gratuit la 500+ MDL)
+  - Produse similare (din aceeași categorie)
+
+#view-checkout (Finalizare comandă):
+  - Formular: Nume, Telefon, Email (opțional)
+  - Localitate (Chișinău sau Alta)
+  - Adresă, Note
+  - Sumar comandă sticky (cu calcul livrare dinamic)
+  - Plată: Ramburs la livrare
+
+#view-success (Confirmare):
+  - Mesaj de mulțumire cu număr comandă
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+9. FUNCȚIONALITĂȚI FRONTEND (app.js)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+- SPA routing cu history.pushState/popState (back button funcționează)
+- Coș persistent în localStorage (add/remove/qty change)
+- Livrare Chișinău: 100 MDL, gratuit la 500+ MDL
+- Căutare globală (header) și per catalog
+- Filtre pe categorii/subcategorii cu persistență în URL
+- Paginare (24 produse/pagină)
+- Toast notificări (succes/eroare)
+- Loading overlay la inițializare
+- Butoane floating WhatsApp + Viber
+- Meniu mobil slide-in cu overlay
+
+Iconuri categorii hardcodate în CATEGORY_ICONS:
+  Lumânări → 🕯️, Buchete → 💐, Pahare → 🥂,
+  Invitații → ✉️, Decor auto → 🚗, Cutii verighete → 💍, etc.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+10. ADMIN PANEL (admin.html + admin.js)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Autentificare: parolă → JWT în sessionStorage (12h)
+Parolă default: Nunta2024
+
+Funcționalități:
+  - Tabel produse cu paginare (20/pagină)
+  - Căutare după titlu/categorie/detalii
+  - Filtrare după categorie (dropdown)
+  - Filtrare după interval preț (min-max MDL)
+  - Adăugare/Editare produs (modal):
+      * Titlu, Preț, Categorie, Subcategorie
+      * Badge: NEW / PROMO / SOLD OUT
+      * Checkbox "Marchează ca NOU"
+      * Detalii/Descriere
+      * Imagine principală (upload + crop 8:9)
+      * Imagine secundară opțională (hover effect)
+  - Ștergere produs (cu confirmare)
+  - Modal gestionare categorii (CRUD + subcategorii)
+  - Schimbare parolă admin
+  - Export JSON (backup produse)
+  - Import JSON (replace complet, cu confirmare)
+  - Buton "Resetează" (reload din fișier)
+
+Upload imagini:
+  - Crop cu Cropperjs (aspect ratio 8:9, 800x900px)
+  - Salvate în /public/uploads/
+  - Accesibile la /uploads/numefișier.jpg
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+11. SISTEM COMENZI (orders.js)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Flux:
+  1. Clientul completează formularul checkout
+  2. POST /api/orders cu datele comenzii
+  3. Serverul generează email HTML elegant și îl trimite
+  4. Emailul merge la ORDER_EMAIL din .env
+  5. Clientul vede pagina de succes cu numărul comenzii
+
+Format ID comandă: AN-[timestamp base36 uppercase]
+  ex: AN-LKJH7F
+
+Email conține: date client, tabel produse cu imagini, total, metodă plată
+
+Comenzile NU sunt stocate în baza de date (doar prin email)!
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+12. VARIABILE DE MEDIU (.env)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+PORT=3000
+ADMIN_PASSWORD=Nunta2024
+JWT_SECRET=[string random lung]
+EMAIL_HOST=smtp.gmail.com
+EMAIL_PORT=587
+EMAIL_USER=[gmail trimițător]
+EMAIL_PASS=[App Password Gmail 16 caractere]
+ORDER_EMAIL=nicolae.grincu@mail.ru
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+13. DEPLOY
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Render.com (render.yaml):
+  - Runtime: Node.js
+  - Build: npm install
+  - Start: node server.js
+  - Variabile de mediu setate manual în dashboard
+
+GitHub:
+  - Branch principal: main
+  - CNAME prezent (domeniu custom)
+
+Limitare Render.com Free Tier:
+  - Fișierele din /public/uploads/ se PIERD la fiecare deploy
+  - Și datele din products.json se pot pierde la redeploy
+  → Soluție necesară: storage extern (Cloudinary, S3, etc.)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+14. STARE CURENTĂ (Git Status la momentul analizei)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Branch: main
+Modificate (necommit-uite):
+  - .gitignore
+  - data/products.json
+  - public/admin.html
+  - public/css/admin.css
+  - public/js/admin.js
+
+Ultimele commit-uri:
+  5aed347 History API navigation - back button support for mobile
+  fbe834b Modificări admin: filtrare preț, ștergere SKU, actualizare b3
+  db0d2df Create CNAME
+  dc59d52 Adaugă configurare Render.com pentru deploy
+  961632a Lansare inițială – Site Accesorii Nuntă
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+15. FUNCȚIONALITĂȚI LIPSĂ / POSIBILE ÎMBUNĂTĂȚIRI
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+CRITICE pentru producție:
+  □ Harta Google Maps (placeholder necompletat în index.html)
+  □ Storage extern pentru imagini (Cloudinary/S3) – se pierd la redeploy
+  □ Stocare comenzi în baza de date (momentan doar email)
+
+FUNCȚIONALE:
+  □ Pagina "Despre noi"
+  □ Codul SKU vizibil în admin dar ascuns pe site (product-sku în CSS are opacity low)
+  □ Imagine SKU (câmpul există dar nu se mai generează)
+  □ Favicon pentru browser tab
+  □ SEO meta tags (og:image, etc.)
+  □ Google Analytics / pixel
+
+ADMIN:
+  □ Reordonare manuală produse (drag & drop)
+  □ Dashboard comenzi (momentan comenzile vin doar pe email)
+  □ Gestiune stoc (câmpul există în date dar nu e implementat)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+16. TEMPLATE PROMPT RECOMANDAT PENTRU CONTINUARE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Copiază și adaptează textul de mai jos:
+
+---
+Lucrez pe un site de accesorii nuntă din Chișinău, Moldova.
+
+STACK: Node.js + Express backend, frontend HTML/CSS/JS pur (SPA),
+stocare JSON files, deploy pe Render.com.
+
+STRUCTURA:
+- server.js (Express, port 3000)
+- routes/ (auth.js, products.js, orders.js, categories.js, upload.js)
+- middleware/auth.js (JWT Bearer)
+- data/products.json + categories.json + admin_pass.json
+- public/index.html (SPA client cu views: home/catalog/product/checkout/success)
+- public/admin.html (panou admin cu login JWT)
+- public/css/style.css + admin.css
+- public/js/app.js + admin.js
+
+DESIGN: Paleta ivory/champagne/rose gold/dark brown.
+Fonturi: Cormorant Garamond (serif titluri) + Jost (sans corp).
+Responsive cu breakpoints la 768px și 480px.
+
+BUSINESS: Magazin accesorii nuntă, livrare Chișinău 100 MDL
+(gratuit la 500+ MDL), ramburs la livrare, comenzi prin email.
+
+Vreau să [DESCRIE CE VREI SĂ FACI]...
+---
+
+════════════════════════════════════════════════════════════════

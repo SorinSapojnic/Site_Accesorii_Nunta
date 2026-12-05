@@ -196,7 +196,7 @@ function bindEvents() {
     }
 
     const atcBtn = e.target.closest('.add-to-cart-btn');
-    if (atcBtn) { e.stopPropagation(); addToCart(atcBtn.dataset.id, 1); }
+    if (atcBtn && !atcBtn.disabled) { e.stopPropagation(); addToCart(atcBtn.dataset.id, 1); }
 
     const card = e.target.closest('.product-card[data-id]');
     if (card && !e.target.closest('.add-to-cart-btn'))
@@ -269,6 +269,11 @@ function bindEvents() {
   // Checkout
   document.getElementById('checkout-form')?.addEventListener('submit', handleCheckoutSubmit);
   document.getElementById('f-city')?.addEventListener('change', renderCheckoutSummary);
+}
+
+function toggleDeliveryOtherNote(city) {
+  const note = document.getElementById('delivery-other-note');
+  if (note) note.classList.toggle('hidden', city !== 'Alta');
 }
 
 // ══════════════════════════════════════════════
@@ -375,12 +380,13 @@ function renderCatalogGrid() {
 }
 
 function renderProductCard(p) {
+  const isSoldOut = p.badge === 'SOLD OUT';
   const badge = p.badge
-    ? `<span class="product-badge${p.badge==='PROMO'?' badge-promo':''}">${esc(p.badge)}</span>` : '';
+    ? `<span class="product-badge${p.badge==='PROMO'?' badge-promo':''}${isSoldOut?' badge-soldout':''}">${esc(p.badge)}</span>` : '';
   const img2 = p.imgUrl2
     ? `<img class="product-img-secondary" src="${esc(p.imgUrl2)}" alt="${esc(p.title)}" loading="lazy">` : '';
   return `
-    <div class="product-card" data-id="${esc(p.id)}">
+    <div class="product-card${isSoldOut?' is-soldout':''}" data-id="${esc(p.id)}">
       <div class="product-img-wrap">
         ${badge}
         <img class="product-img-primary" src="${esc(p.imgUrl)}" alt="${esc(p.title)}" loading="lazy">
@@ -393,7 +399,8 @@ function renderProductCard(p) {
       </div>
       <div class="product-footer">
         <span class="product-price">${p.priceNumeric} MDL</span>
-        <button class="add-to-cart-btn" data-id="${esc(p.id)}" title="Adaugă în coș">+</button>
+        <button class="add-to-cart-btn${isSoldOut?' soldout':''}" data-id="${esc(p.id)}"
+                title="${isSoldOut?'Stoc epuizat':'Adaugă în coș'}" ${isSoldOut?'disabled':''}>${isSoldOut?'✕':'+'}</button>
       </div>
     </div>`;
 }
@@ -513,6 +520,7 @@ function renderProductPage(id) {
   const p = allProducts.find(x => x.id === id);
   if (!p) { showView('catalog'); return; }
   currentProductId = id; currentProductQty = 1;
+  const isSoldOut = p.badge === 'SOLD OUT';
   const el = document.getElementById('product-page');
   const related = allProducts.filter(x => x.category === p.category && x.id !== id).slice(0, 4);
   el.innerHTML = `
@@ -536,6 +544,9 @@ function renderProductPage(id) {
         ${p.sku ? `<div class="product-info-sku">${esc(p.sku)}</div>` : ''}
         ${p.details ? `<div class="product-info-details">${esc(p.details)}</div>` : ''}
         <div class="product-info-price">${p.priceNumeric} MDL</div>
+        ${isSoldOut ? `
+        <div class="product-soldout-msg">✕ Momentan stoc epuizat</div>
+        ` : `
         <div class="product-qty-row">
           <div class="qty-control">
             <button class="qty-btn" onclick="changeQty(-1)">−</button>
@@ -546,6 +557,7 @@ function renderProductPage(id) {
             🛍️ Adaugă în coș
           </button>
         </div>
+        `}
         <div class="product-delivery-note">
           🚚 ${p.priceNumeric >= FREE_DELIVERY_LIMIT
             ? '<strong>Livrare gratuită</strong> în Chișinău!'
@@ -679,12 +691,13 @@ function renderCheckoutSummary() {
   const sub  = getCartSubtotal();
   const city = document.getElementById('f-city')?.value;
   const del  = getDeliveryCost(city);
+  toggleDeliveryOtherNote(city);
   if (subtotalEl) subtotalEl.textContent = sub + ' MDL';
   if (!city) {
     if (deliveryEl) deliveryEl.textContent = '—';
     if (totalEl)    totalEl.textContent    = sub + ' MDL';
   } else if (city === 'Alta') {
-    if (deliveryEl) deliveryEl.innerHTML = 'Contra-cost';
+    if (deliveryEl) deliveryEl.innerHTML = 'Se confirmă telefonic';
     if (totalEl)    totalEl.textContent  = sub + ' MDL + livrare';
   } else {
     if (deliveryEl) deliveryEl.innerHTML = del === 0

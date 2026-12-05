@@ -7,6 +7,9 @@ node_modules/
 # Fișiere încărcate de utilizatori
 public/uploads/
 
+# Comenzi (date clienți – nu se versionează)
+data/orders.json
+
 # Logs
 *.log
 server.log

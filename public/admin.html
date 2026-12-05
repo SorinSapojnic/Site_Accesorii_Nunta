@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Admin – Accesorii Nuntă</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css">
@@ -48,7 +49,17 @@
     </div>
   </header>
 
-  <main class="admin-main">
+  <div class="admin-tabs-nav">
+    <div class="admin-tabs-nav-inner">
+      <button class="admin-tab-btn active" data-tab="products">🛍️ Produse</button>
+      <button class="admin-tab-btn" data-tab="orders">
+        📋 Comenzi
+        <span id="orders-new-badge" class="new-orders-badge hidden">0</span>
+      </button>
+    </div>
+  </div>
+
+  <main class="admin-main" id="tab-products">
     <div class="admin-toolbar">
       <div class="admin-toolbar-left">
         <h2>Produse <span id="admin-products-count" class="count-badge">0</span></h2>
@@ -83,7 +94,7 @@
             <th>Categorie</th>
             <th style="width:110px">Preț</th>
             <th style="width:80px">Badge</th>
-            <th style="width:110px">Acțiuni</th>
+            <th style="width:150px">Acțiuni</th>
           </tr>
         </thead>
         <tbody id="admin-tbody"></tbody>
@@ -91,6 +102,25 @@
       <div class="admin-pagination" id="admin-pagination"></div>
     </div>
   </main>
+
+  <section class="admin-main hidden" id="tab-orders">
+    <div class="admin-toolbar">
+      <div class="admin-toolbar-left">
+        <h2>Comenzi <span id="orders-total-count" class="count-badge">0</span></h2>
+        <select id="orders-status-filter" class="admin-select">
+          <option value="">Toate statusurile</option>
+          <option value="Nouă">Nouă</option>
+          <option value="Confirmată">Confirmată</option>
+          <option value="Livrată">Livrată</option>
+          <option value="Anulată">Anulată</option>
+        </select>
+      </div>
+      <div class="admin-toolbar-right">
+        <button id="refresh-orders-btn" class="btn-admin btn-ghost-admin">↻ Reîncarcă</button>
+      </div>
+    </div>
+    <div id="orders-list" class="orders-list"></div>
+  </section>
 
 </div>
 
