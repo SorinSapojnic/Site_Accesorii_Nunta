@@ -500,6 +500,9 @@ function renderSidebarCats() {
     </div>`;
   }).join('');
 
+  if (el.dataset.bound === '1') return;
+  el.dataset.bound = '1';
+
   el.addEventListener('click', e => {
     const tog = e.target.closest('.sidebar-cat-toggle');
     if (tog) {
