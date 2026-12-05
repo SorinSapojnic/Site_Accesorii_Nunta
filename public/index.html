@@ -111,7 +111,7 @@
     <!-- CATEGORII -->
     <section class="section-categories">
       <div class="container">
-        <div class="section-center">
+        <div class="section-center reveal">
           <div class="section-eyebrow" style="justify-content:center">Colecțiile noastre</div>
           <h2 class="section-title">Explorează Categoriile</h2>
           <p class="section-sub">Tot ce ai nevoie pentru ziua ta specială, într-un singur loc</p>
@@ -123,7 +123,7 @@
     <!-- PRODUSE NOI -->
     <section class="section-new">
       <div class="container">
-        <div class="section-header">
+        <div class="section-header reveal">
           <div>
             <div class="section-eyebrow" style="justify-content:flex-start">Ultimele noutăți</div>
             <h2 class="section-title" style="text-align:left">Produse Noi</h2>
@@ -138,28 +138,28 @@
     <!-- AVANTAJE -->
     <section class="section-benefits">
       <div class="container">
-        <div class="section-center">
+        <div class="section-center reveal">
           <div class="section-eyebrow" style="justify-content:center">De ce noi</div>
           <h2 class="section-title">Cumpărături fără griji</h2>
           <p class="section-sub">Simplitate, calitate și livrare rapidă — promisiunea noastră</p>
         </div>
         <div class="benefits-grid">
-          <div class="benefit-card">
+          <div class="benefit-card reveal">
             <span class="benefit-icon">🚚</span>
             <h3>Livrare în Chișinău</h3>
             <p>100 MDL la comenzi sub 500 MDL. Complet gratuit la comenzi de 500 MDL sau mai mult.</p>
           </div>
-          <div class="benefit-card">
+          <div class="benefit-card reveal">
             <span class="benefit-icon">💳</span>
             <h3>Ramburs la livrare</h3>
             <p>Plata se face la primirea coletului. Fără riscuri, fără avans, 100% siguranță.</p>
           </div>
-          <div class="benefit-card">
+          <div class="benefit-card reveal">
             <span class="benefit-icon">🌸</span>
             <h3>Calitate garantată</h3>
             <p>Fiecare produs este atent selectat pentru a fi perfect la ziua ta specială.</p>
           </div>
-          <div class="benefit-card">
+          <div class="benefit-card reveal">
             <span class="benefit-icon">📦</span>
             <h3>Toată Moldova</h3>
             <p>Livrăm în orice colț al Republicii Moldova prin poștă sau servicii de curier.</p>
@@ -171,7 +171,7 @@
     <!-- CONTACT -->
     <section class="section-contact" id="contact-section">
       <div class="container">
-        <div class="section-center" style="margin-bottom: 48px;">
+        <div class="section-center reveal" style="margin-bottom: 48px;">
           <div class="section-eyebrow" style="justify-content:center; color: var(--gold-shine)">Suntem aproape</div>
           <h2 class="section-title" style="color:#fff">Contactează-ne</h2>
           <p class="section-sub" style="color:rgba(255,255,255,.55); margin-bottom:0">Răspundem rapid pe Viber, WhatsApp sau telefon</p>
@@ -221,7 +221,7 @@
     <section class="section-map">
       <div class="container">
         <div class="map-inner">
-          <div class="map-info">
+          <div class="map-info reveal">
             <div class="section-eyebrow" style="justify-content:flex-start">Ne găsești ușor</div>
             <h2 class="map-info-title">Vino să ne<br><em>vizitezi</em></h2>
             <div class="map-info-details">
@@ -256,7 +256,7 @@
             </div>
           </div>
 
-          <div class="map-frame-wrap">
+          <div class="map-frame-wrap reveal-scale">
             <iframe
               src="https://maps.google.com/maps?q=47.0245117,28.8324922&z=15&output=embed"
               allowfullscreen=""
@@ -498,14 +498,10 @@
 <!-- ═══════════════════════ TOAST ═══════════════════════ -->
 <div class="toast" id="toast"></div>
 
+<!-- ═══════════════════════ ÎNAPOI SUS ═══════════════════════ -->
+<button class="back-to-top" id="back-to-top" title="Înapoi sus" aria-label="Înapoi sus">↑</button>
+
 <!-- ═══════════════════════ SCRIPTS ═══════════════════════ -->
 <script src="js/app.js"></script>
-
-<script>
-  // Header scroll shadow
-  window.addEventListener('scroll', () => {
-    document.getElementById('main-header').classList.toggle('scrolled', window.scrollY > 20);
-  });
-</script>
 </body>
 </html>

@@ -48,11 +48,70 @@ document.addEventListener('DOMContentLoaded', async () => {
   renderHomePage();
   bindEvents();
   bindPopState();
+  bindScrollEffects();
+  initRevealObserver();
   document.getElementById('footer-year').textContent = new Date().getFullYear();
 
   // Înregistrează starea inițială (Home) în istoricul browserului
   history.replaceState(buildHistoryState('home', {}), '', '/');
 });
+
+// ══════════════════════════════════════════════
+// ANIMAȚII: scroll header, back-to-top, scroll-reveal
+// ══════════════════════════════════════════════
+function bindScrollEffects() {
+  const header     = document.getElementById('main-header');
+  const backToTop  = document.getElementById('back-to-top');
+  window.addEventListener('scroll', () => {
+    const y = window.scrollY;
+    header?.classList.toggle('scrolled', y > 20);
+    backToTop?.classList.toggle('show', y > 500);
+  }, { passive: true });
+  backToTop?.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+}
+
+const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function initRevealObserver() {
+  const els = document.querySelectorAll('.reveal, .reveal-scale');
+  if (!els.length) return;
+  if (prefersReducedMotion || !('IntersectionObserver' in window)) {
+    els.forEach(el => el.classList.add('in-view'));
+    return;
+  }
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('in-view');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+  els.forEach(el => observer.observe(el));
+}
+
+// Reveal cu stagger pentru un grup de carduri generate dinamic (ex: categorii)
+function revealGrid(container, selector) {
+  if (!container) return;
+  const items = container.querySelectorAll(selector);
+  items.forEach((el, i) => {
+    el.classList.add('reveal');
+    el.style.transitionDelay = prefersReducedMotion ? '0ms' : `${Math.min(i * 60, 480)}ms`;
+  });
+  if (prefersReducedMotion || !('IntersectionObserver' in window)) {
+    items.forEach(el => el.classList.add('in-view'));
+    return;
+  }
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('in-view');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -30px 0px' });
+  items.forEach(el => observer.observe(el));
+}
 
 function showLoadingOverlay(show) {
   let el = document.getElementById('page-loader');
@@ -298,6 +357,7 @@ function renderCategoryCards() {
       <span class="cat-count">${total} produse</span>
     </div>`;
   }).join('');
+  revealGrid(grid, '.cat-card');
 }
 
 function renderNewProducts() {
@@ -601,14 +661,31 @@ function addToCart(id, qty = 1) {
   saveCart(); updateCartCount(); renderCart();
   showToast(`"${p.title}" adăugat în coș 🛍️`, 'success');
   document.querySelectorAll(`.add-to-cart-btn[data-id="${id}"]`).forEach(btn => {
+    if (btn.disabled) return;
+    const original = btn.innerHTML;
     btn.classList.add('added');
-    setTimeout(() => btn.classList.remove('added'), 1200);
+    btn.innerHTML = '✓';
+    setTimeout(() => { btn.classList.remove('added'); btn.innerHTML = original; }, 1200);
   });
+  const fullBtn = document.querySelector('.add-to-cart-full');
+  if (fullBtn && currentProductId === id) {
+    const original = fullBtn.innerHTML;
+    fullBtn.classList.add('added');
+    fullBtn.innerHTML = '✓ Adăugat în coș!';
+    setTimeout(() => { fullBtn.classList.remove('added'); fullBtn.innerHTML = original; }, 1200);
+  }
 }
 function removeFromCart(id) {
   cart = cart.filter(i => i.id !== id);
   saveCart(); updateCartCount(); renderCart();
   if (currentView === 'checkout') renderCheckoutSummary();
+}
+
+function animateRemoveCartItem(btn, id) {
+  const row = btn.closest('.cart-item');
+  if (!row || prefersReducedMotion) { removeFromCart(id); return; }
+  row.classList.add('leaving');
+  setTimeout(() => removeFromCart(id), 300);
 }
 function updateCartQty(id, delta) {
   const item = cart.find(i => i.id === id);
@@ -618,8 +695,15 @@ function updateCartQty(id, delta) {
   if (currentView === 'checkout') renderCheckoutSummary();
 }
 function updateCartCount() {
-  const total = cart.reduce((s, i) => s + i.qty, 0);
-  document.getElementById('cart-count').textContent = total;
+  const total   = cart.reduce((s, i) => s + i.qty, 0);
+  const badge   = document.getElementById('cart-count');
+  const changed = badge.textContent !== String(total);
+  badge.textContent = total;
+  if (changed && !prefersReducedMotion) {
+    badge.classList.remove('bump');
+    void badge.offsetWidth; // restart animația
+    badge.classList.add('bump');
+  }
 }
 function getCartSubtotal() { return cart.reduce((s, i) => s + i.price * i.qty, 0); }
 function getDeliveryCost(city) {
@@ -650,7 +734,7 @@ function renderCart() {
             <button class="cart-qty-btn" onclick="updateCartQty('${esc(item.id)}',1)">+</button>
           </div>
           <span class="cart-item-price">${item.price * item.qty} MDL</span>
-          <button class="cart-item-remove" onclick="removeFromCart('${esc(item.id)}')">✕</button>
+          <button class="cart-item-remove" onclick="animateRemoveCartItem(this,'${esc(item.id)}')">✕</button>
         </div>
       </div>
     </div>`).join('');

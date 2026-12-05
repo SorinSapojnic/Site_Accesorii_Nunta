@@ -1645,7 +1645,19 @@ em { font-style: italic; color: var(--gold-dark); }
   from { opacity: 0; transform: translateY(16px); }
   to   { opacity: 1; transform: translateY(0); }
 }
-.product-card { animation: fade-up .4s ease both; }
+.product-card { animation: fade-up .45s cubic-bezier(.22,1,.36,1) both; }
+.product-card:nth-child(1)  { animation-delay: .02s; }
+.product-card:nth-child(2)  { animation-delay: .06s; }
+.product-card:nth-child(3)  { animation-delay: .10s; }
+.product-card:nth-child(4)  { animation-delay: .14s; }
+.product-card:nth-child(5)  { animation-delay: .18s; }
+.product-card:nth-child(6)  { animation-delay: .22s; }
+.product-card:nth-child(7)  { animation-delay: .26s; }
+.product-card:nth-child(8)  { animation-delay: .30s; }
+.product-card:nth-child(9)  { animation-delay: .34s; }
+.product-card:nth-child(10) { animation-delay: .38s; }
+.product-card:nth-child(11) { animation-delay: .42s; }
+.product-card:nth-child(12) { animation-delay: .46s; }
 
 /* ══════════════════════════════════════════════
    RESPONSIVE
@@ -1771,4 +1783,122 @@ em { font-style: italic; color: var(--gold-dark); }
   /* Hartă info */
   .map-info-title { font-size: 1.5rem; }
   .map-detail-icon { width: 38px; height: 38px; font-size: 1.1rem; }
+}
+
+/* ══════════════════════════════════════════════
+   ANIMAȚII & INTERACTIVITATE – pas 2
+══════════════════════════════════════════════ */
+
+/* ── Tranziție de intrare pentru fiecare view SPA ── */
+.view.active { display: block; animation: view-in .5s cubic-bezier(.22,1,.36,1) both; }
+@keyframes view-in {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Scroll-reveal: elemente ascunse până intră în viewport ── */
+.reveal {
+  opacity: 0;
+  transform: translateY(32px);
+  transition: opacity .7s cubic-bezier(.22,1,.36,1), transform .7s cubic-bezier(.22,1,.36,1);
+  will-change: opacity, transform;
+}
+.reveal.in-view { opacity: 1; transform: translateY(0); }
+.reveal-scale { opacity: 0; transform: scale(.92); transition: opacity .6s ease, transform .6s cubic-bezier(.22,1,.36,1); }
+.reveal-scale.in-view { opacity: 1; transform: scale(1); }
+
+/* ── Badge coș: bump la actualizare ── */
+@keyframes badge-bump {
+  0%   { transform: scale(1); }
+  35%  { transform: scale(1.4) rotate(-6deg); }
+  65%  { transform: scale(.9); }
+  100% { transform: scale(1); }
+}
+.cart-badge.bump { animation: badge-bump .45s cubic-bezier(.34,1.56,.64,1); }
+
+/* ── Buton adăugare în coș: feedback mai viu la succes ── */
+@keyframes atc-pop {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.3) rotate(-12deg); }
+  70%  { transform: scale(.92) rotate(4deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+.add-to-cart-btn.added,
+.add-to-cart-full.added { animation: atc-pop .45s cubic-bezier(.34,1.56,.64,1); }
+
+/* ── Feedback tactil la apăsare (mobil + desktop) ── */
+.add-to-cart-btn:active,
+.add-to-cart-full:active,
+.qty-btn:active,
+.cart-qty-btn:active,
+.btn:active,
+.page-btn:active,
+.icon-btn:active { transform: scale(.92); }
+
+/* ── Cart item: ieșire animată la ștergere ── */
+.cart-item.leaving,
+.checkout-item.leaving {
+  opacity: 0;
+  transform: translateX(24px) scale(.96);
+  max-height: 0;
+  margin: 0; padding: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.cart-item, .checkout-item {
+  transition: opacity .3s ease, transform .3s ease, max-height .3s ease, margin .3s ease, padding .3s ease;
+  max-height: 200px;
+}
+
+/* ── Buton "Înapoi sus" ── */
+.back-to-top {
+  position: fixed;
+  bottom: 26px; left: 26px;
+  width: 46px; height: 46px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  box-shadow: var(--shadow-md);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(14px);
+  transition: var(--transition);
+  z-index: 60;
+}
+.back-to-top.show { opacity: 1; visibility: visible; transform: translateY(0); }
+.back-to-top:hover { background: var(--primary-dark); transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+
+/* ── Header: logo ușor mai mic la scroll ── */
+#main-header.scrolled .logo-icon { transform: scale(.92); }
+.logo-icon { transition: var(--transition); }
+
+/* ── Focus vizibil – accesibilitate ── */
+a:focus-visible, button:focus-visible, input:focus-visible,
+select:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--gold-dark);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* ── Sortare/filtrare catalog: fade pe grilă la refiltrare ── */
+#catalog-grid { animation: fade-up .35s ease both; }
+
+/* ── Galerie produs: crossfade la schimbarea imaginii ── */
+.product-gallery-main img { transition: opacity .3s ease, transform .4s ease; }
+
+@media (max-width: 600px) {
+  .back-to-top { bottom: 18px; left: 18px; width: 42px; height: 42px; font-size: 16px; }
+}
+
+/* ── Respectă preferința "reduced motion" a utilizatorului ── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .reveal, .reveal-scale { opacity: 1 !important; transform: none !important; }
 }
