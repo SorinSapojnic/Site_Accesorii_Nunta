@@ -889,10 +889,16 @@ function renderOrderCard(order) {
     .map(s => `<option value="${s}"${s === order.status ? ' selected' : ''}>${s}</option>`)
     .join('');
 
+  // img + id sunt salvate per produs la crearea comenzii (vezi routes/orders.js) — le afișăm
+  // ca să nu existe ambiguitate când mai multe produse au aceeași denumire.
   const productsHtml = (order.items || []).map(i => `
     <div class="order-product-row">
-      <span>${esc(i.title)}</span>
-      <span>x${i.qty} &nbsp; ${i.price * i.qty} MDL</span>
+      ${i.img ? `<img class="order-product-thumb" src="${esc(i.img)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : ''}
+      <div class="order-product-main">
+        <span class="order-product-title"${i.id ? ` onclick="jumpToProduct('${esc(i.id)}')" style="cursor:pointer" title="Deschide produsul în admin"` : ''}>${esc(i.title)}</span>
+        ${i.id ? `<span class="order-product-id">${esc(i.id)}</span>` : ''}
+      </div>
+      <span class="order-product-qty">x${i.qty} &nbsp; ${i.price * i.qty} MDL</span>
     </div>`).join('');
 
   const emailHtml = order.customerEmail
@@ -952,6 +958,17 @@ async function updateOrderStatus(id, selectEl) {
     showAdminToast(data?.error || 'Eroare la actualizarea statusului!', 'error');
     if (prevStatus) selectEl.value = prevStatus;
   }
+}
+
+// Click pe un produs dintr-o comandă → sari în tab-ul Produse și deschizi exact acel produs
+// (util când mai multe produse au aceeași denumire — ID-ul elimină ambiguitatea).
+function jumpToProduct(id) {
+  const exists = allProducts.some(p => p.id === id);
+  if (!exists) { showAdminToast('Produsul nu mai există în catalog!', 'error'); return; }
+  document.querySelectorAll('.admin-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === 'products'));
+  document.getElementById('tab-products').classList.remove('hidden');
+  document.getElementById('tab-orders').classList.add('hidden');
+  openModal(id);
 }
 
 async function deleteOrder(id) {

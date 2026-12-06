@@ -428,13 +428,25 @@ input, select, textarea { font-family: inherit; font-size: 14px; }
 
 .order-product-row {
   display: flex;
+  align-items: center;
   justify-content: space-between;
   font-size: 13px;
   color: var(--text);
-  margin-bottom: 4px;
-  gap: 8px;
+  margin-bottom: 8px;
+  gap: 10px;
 }
-.order-product-row span { color: var(--text-muted); font-size: 12px; white-space: nowrap; }
+.order-product-thumb {
+  width: 40px; height: 40px;
+  object-fit: cover;
+  border-radius: 6px;
+  flex-shrink: 0;
+  border: 1px solid var(--border-light);
+}
+.order-product-main { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.order-product-title { font-size: 13px; color: var(--text); }
+.order-product-title:hover { text-decoration: underline; }
+.order-product-id { font-size: 11px; color: var(--text-muted); font-family: monospace; }
+.order-product-qty { color: var(--text-muted); font-size: 12px; white-space: nowrap; flex-shrink: 0; }
 
 .order-card-footer {
   display: flex;
