@@ -217,6 +217,22 @@ function bindAdminEvents() {
     if (confirmCallback) { confirmCallback(); confirmCallback = null; }
   });
 
+  // Vizualizare produs (read-only, din Comenzi)
+  document.getElementById('product-view-close')?.addEventListener('click', () => {
+    document.getElementById('product-view-overlay').classList.add('hidden');
+  });
+  document.getElementById('product-view-overlay')?.addEventListener('click', e => {
+    if (e.target === e.currentTarget) e.currentTarget.classList.add('hidden');
+  });
+
+  // Lightbox imagine mărită
+  document.getElementById('lightbox-close')?.addEventListener('click', () => {
+    document.getElementById('image-lightbox-overlay').classList.add('hidden');
+  });
+  document.getElementById('image-lightbox-overlay')?.addEventListener('click', e => {
+    if (e.target === e.currentTarget) e.currentTarget.classList.add('hidden');
+  });
+
   // Tabs: Produse / Comenzi
   document.querySelectorAll('.admin-tab-btn').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -893,9 +909,9 @@ function renderOrderCard(order) {
   // ca să nu existe ambiguitate când mai multe produse au aceeași denumire.
   const productsHtml = (order.items || []).map(i => `
     <div class="order-product-row">
-      ${i.img ? `<img class="order-product-thumb" src="${esc(i.img)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : ''}
+      ${i.img ? `<img class="order-product-thumb" src="${esc(i.img)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'" onclick="openImageLightbox('${esc(i.img)}')" title="Mărește poza">` : ''}
       <div class="order-product-main">
-        <span class="order-product-title"${i.id ? ` onclick="jumpToProduct('${esc(i.id)}')" style="cursor:pointer" title="Deschide produsul în admin"` : ''}>${esc(i.title)}</span>
+        <span class="order-product-title"${i.id ? ` onclick="viewProduct('${esc(i.id)}')" style="cursor:pointer" title="Vezi detaliile produsului"` : ''}>${esc(i.title)}</span>
         ${i.id ? `<span class="order-product-id">${esc(i.id)}</span>` : ''}
       </div>
       <span class="order-product-qty">x${i.qty} &nbsp; ${i.price * i.qty} MDL</span>
@@ -960,15 +976,27 @@ async function updateOrderStatus(id, selectEl) {
   }
 }
 
-// Click pe un produs dintr-o comandă → sari în tab-ul Produse și deschizi exact acel produs
-// (util când mai multe produse au aceeași denumire — ID-ul elimină ambiguitatea).
-function jumpToProduct(id) {
-  const exists = allProducts.some(p => p.id === id);
-  if (!exists) { showAdminToast('Produsul nu mai există în catalog!', 'error'); return; }
-  document.querySelectorAll('.admin-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === 'products'));
-  document.getElementById('tab-products').classList.remove('hidden');
-  document.getElementById('tab-orders').classList.add('hidden');
-  openModal(id);
+// Click pe un produs dintr-o comandă → vizualizare rapidă, read-only (nu modalul de editare —
+// util când mai multe produse au aceeași denumire și vrei doar să confirmi care anume e).
+function viewProduct(id) {
+  const p = allProducts.find(x => x.id === id);
+  if (!p) { showAdminToast('Produsul nu mai există în catalog!', 'error'); return; }
+
+  document.getElementById('product-view-body').innerHTML = `
+    ${p.imgUrl ? `<img class="pview-img" src="${esc(p.imgUrl)}" alt="${esc(p.title)}" onclick="openImageLightbox('${esc(p.imgUrl)}')">` : ''}
+    <div class="pview-row"><span>Titlu</span><span>${esc(p.title)}</span></div>
+    <div class="pview-row"><span>ID</span><span style="font-family:monospace;font-weight:400">${esc(p.id)}</span></div>
+    <div class="pview-row"><span>Categorie</span><span>${esc(p.category)}${p.subcategory ? ' › ' + esc(p.subcategory) : ''}</span></div>
+    <div class="pview-row"><span>Preț</span><span>${p.priceNumeric} MDL</span></div>
+    ${p.badge ? `<div class="pview-row"><span>Badge</span><span>${esc(p.badge)}</span></div>` : ''}
+    ${p.details ? `<div class="pview-details">${esc(p.details)}</div>` : ''}
+  `;
+  document.getElementById('product-view-overlay').classList.remove('hidden');
+}
+
+function openImageLightbox(url) {
+  document.getElementById('image-lightbox-img').src = url;
+  document.getElementById('image-lightbox-overlay').classList.remove('hidden');
 }
 
 async function deleteOrder(id) {
