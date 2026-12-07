@@ -71,13 +71,14 @@ app.use((req, res, next) => {
   next();
 });
 
-// ── CORS Zero-Trust ──
-const allowedOrigin = process.env.ALLOWED_ORIGIN;
+// ── CORS Zero-Trust ── (ALLOWED_ORIGIN poate conține mai multe origini, separate prin virgulă —
+// ex. domeniul principal și subdomeniul panoului de admin)
+const allowedOrigins = (process.env.ALLOWED_ORIGIN || '').split(',').map(s => s.trim()).filter(Boolean);
 app.use(cors({
   origin(origin, callback) {
     if (!isProd) return callback(null, true); // dev: permisiv
     if (!origin) return callback(null, true); // request same-origin (fără header Origin, ex. curl/server-to-server)
-    if (origin === allowedOrigin) return callback(null, true);
+    if (allowedOrigins.includes(origin)) return callback(null, true);
     return callback(new Error('Origine neautorizată'));
   },
   credentials: true,
@@ -88,7 +89,7 @@ app.use((req, res, next) => {
   if (!isProd) return next();
   const mutable = ['POST', 'PUT', 'DELETE', 'PATCH'].includes(req.method);
   const origin  = req.headers.origin;
-  if (mutable && origin && origin !== allowedOrigin) {
+  if (mutable && origin && !allowedOrigins.includes(origin)) {
     return res.status(403).json({ error: 'Origine neautorizată' });
   }
   next();

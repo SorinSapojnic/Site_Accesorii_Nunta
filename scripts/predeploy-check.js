@@ -122,9 +122,9 @@ if (fs.existsSync(rel('.env'))) {
     ? pass('NODE_ENV=production')
     : warn('NODE_ENV nu este setat pe "production"', `valoare curentă: "${env.NODE_ENV || ''}"`);
 
-  env.ALLOWED_ORIGIN === 'https://lena-accesorii-nunta.md'
-    ? pass('ALLOWED_ORIGIN este setat la domeniul final')
-    : warn('ALLOWED_ORIGIN nu este setat pe "https://lena-accesorii-nunta.md"', `valoare curentă: "${env.ALLOWED_ORIGIN || ''}"`);
+  (env.ALLOWED_ORIGIN || '').split(',').map(s => s.trim()).includes('https://lena-accesorii-nunta.md')
+    ? pass('ALLOWED_ORIGIN include domeniul final')
+    : warn('ALLOWED_ORIGIN nu include "https://lena-accesorii-nunta.md"', `valoare curentă: "${env.ALLOWED_ORIGIN || ''}"`);
 } else {
   fail('Fișierul .env NU există');
 }

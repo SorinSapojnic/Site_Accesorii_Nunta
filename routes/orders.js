@@ -136,7 +136,9 @@ router.post('/', orderLimiter, async (req, res) => {
   }
 
   const orderEmail = process.env.ORDER_EMAIL;
-  const SITE_URL  = process.env.ALLOWED_ORIGIN || 'https://lena-accesorii-nunta.md';
+  // ALLOWED_ORIGIN poate conține mai multe origini separate prin virgulă — folosim prima
+  // (domeniul principal) pentru a construi URL-ul absolut al logo-ului din email.
+  const SITE_URL  = (process.env.ALLOWED_ORIGIN || 'https://lena-accesorii-nunta.md').split(',')[0].trim();
   const LOGO_URL  = `${SITE_URL}/images/logo-email.jpg`;
   const deliveryStr = deliveryCost === 0 ? '✓ Gratuit' :
                       deliveryCost === null ? 'Se confirmă telefonic' :
