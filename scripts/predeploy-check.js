@@ -33,7 +33,8 @@ section('1. Structură & fișiere esențiale');
 const REQUIRED_FILES = [
   'server.js', 'ecosystem.config.js', 'package.json',
   'utils/jsonStore.js', 'middleware/auth.js',
-  'public/index.html', 'public/admin.html', 'public/favicon.svg',
+  'public/index.html', 'public/admin.html',
+  'public/favicon-32.png', 'public/favicon-512.png', 'public/apple-touch-icon.png',
 ];
 for (const f of REQUIRED_FILES) {
   fs.existsSync(rel(f)) ? pass(`Există ${f}`) : fail(`Lipsește ${f}`);
