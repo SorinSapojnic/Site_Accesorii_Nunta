@@ -4,8 +4,8 @@
     "siteUrl": "https://lena-accesorii-nunta.md",
     "scrapedAt": "2026-05-07T19:09:01.854Z",
     "totalPages": 16,
-    "totalProducts": 486,
-    "updatedAt": "2026-12-06T13:57:22.873Z"
+    "totalProducts": 487,
+    "updatedAt": "2026-12-07T10:43:16.981Z"
   },
   "categories": {
     "Lumânări": {
@@ -206,6 +206,27 @@
     }
   },
   "products": [
+    {
+      "category": "Lumânări",
+      "subcategory": "Lumânări din ceară",
+      "title": "Lumânări din ceară naturală de albine",
+      "priceNumeric": 555,
+      "details": "Handmade 40 cm | preț pentru pereche",
+      "badge": "NEW",
+      "isNew": true,
+      "imgUrl": "/uploads/e6a290be-0fce-4e59-8ffa-59f09445384b.jpg",
+      "id": "prod_custom_1796639888113",
+      "price": "555MDL",
+      "currency": "MDL",
+      "category_ru": "Свечи",
+      "category_en": "Candles",
+      "subcategory_ru": "Восковые свечи",
+      "subcategory_en": "Beeswax Candles",
+      "title_ru": "Натуральные восковые свечи",
+      "title_en": "Natural Beeswax Candles",
+      "details_ru": "Ручная работа 40 см | цена за пару",
+      "details_en": "Handmade 40 cm | price per pair"
+    },
     {
       "id": "prod_0_0",
       "category": "Lumânări",

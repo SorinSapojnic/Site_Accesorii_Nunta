@@ -506,14 +506,17 @@ function trField(obj, field) {
 function trCategory(name) {
   const lang = getLang();
   if (lang === 'ro') return name;
-  const p = allProducts.find(p => p.category === name);
+  // Caută un produs care are efectiv traducerea completată — nu primul produs
+  // găsit din acea categorie, altfel un produs nou fără traducere ar "ascunde"
+  // traducerea deja existentă a altor produse din aceeași categorie.
+  const p = allProducts.find(p => p.category === name && p[`category_${lang}`]);
   return (p && p[`category_${lang}`]) || name;
 }
 
 function trSubcategory(name) {
   const lang = getLang();
   if (lang === 'ro') return name;
-  const p = allProducts.find(p => p.subcategory === name);
+  const p = allProducts.find(p => p.subcategory === name && p[`subcategory_${lang}`]);
   return (p && p[`subcategory_${lang}`]) || name;
 }
 

@@ -9,8 +9,17 @@ const PRODUCTS_FILE = path.join(__dirname, '../data/products.json');
 
 const ALLOWED_PRODUCT_FIELDS = [
   'category', 'subcategory', 'title', 'priceNumeric', 'details', 'badge', 'isNew', 'imgUrl', 'imgUrl2',
+  'title_ru', 'title_en', 'details_ru', 'details_en',
+  'category_ru', 'category_en', 'subcategory_ru', 'subcategory_en',
 ];
 const ALLOWED_BADGES = new Set(['', 'NEW', 'PROMO', 'SOLD OUT']);
+// Lungimi maxime pentru câmpurile de traducere (RU/EN), opționale — aceleași limite ca omologul lor în română.
+const TRANSLATION_FIELD_LIMITS = {
+  title_ru: 200, title_en: 200,
+  details_ru: 1000, details_en: 1000,
+  category_ru: 100, category_en: 100,
+  subcategory_ru: 100, subcategory_en: 100,
+};
 
 function readProducts() {
   const data = readJSON(PRODUCTS_FILE, []);
@@ -38,6 +47,13 @@ function sanitizeProductInput(raw) {
   if (p.subcategory != null && (typeof p.subcategory !== 'string' || p.subcategory.length > 100)) return null;
   if (p.details != null && (typeof p.details !== 'string' || p.details.length > 1000)) return null;
   if (p.badge != null && !ALLOWED_BADGES.has(p.badge)) return null;
+
+  for (const [field, maxLen] of Object.entries(TRANSLATION_FIELD_LIMITS)) {
+    if (p[field] != null) {
+      if (typeof p[field] !== 'string' || p[field].length > maxLen) return null;
+      p[field] = p[field].trim() || undefined;
+    }
+  }
 
   p.title = p.title.trim();
   p.category = p.category.trim();

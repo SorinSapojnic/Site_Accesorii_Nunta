@@ -607,6 +607,7 @@ function renderTable() {
           <button class="btn-admin btn-ghost-admin btn-icon-admin" onclick="moveProduct('${esc(p.id)}','up')" title="Mută sus">↑</button>
           <button class="btn-admin btn-ghost-admin btn-icon-admin" onclick="moveProduct('${esc(p.id)}','down')" title="Mută jos">↓</button>
           <button class="btn-admin btn-ghost-admin btn-icon-admin" onclick="openModal('${esc(p.id)}')" title="Editează">✏️</button>
+          <button class="btn-admin btn-ghost-admin btn-icon-admin" onclick="duplicateProduct('${esc(p.id)}')" title="Duplichează (păstrează denumirea, descrierea și traducerile)">📋</button>
           <button class="btn-admin btn-icon-admin" style="color:#C0392B;border:1px solid #f5c6c6" onclick="deleteProduct('${esc(p.id)}')" title="Șterge">🗑️</button>
         </div>
       </td>
@@ -614,6 +615,15 @@ function renderTable() {
   }).join('');
 
   renderAdminPagination(totalPages);
+}
+
+// Duplichează un produs existent: deschide modalul "Produs nou" pre-completat cu toate
+// datele (titlu, descriere, traduceri RU/EN, categorie, preț, imagini) — admin-ul schimbă
+// de obicei doar prețul și poza, restul (inclusiv traducerile) rămân neschimbate.
+function duplicateProduct(id) {
+  const p = allProducts.find(x => x.id === id);
+  if (!p) return;
+  openModal(null, p);
 }
 
 async function moveProduct(id, direction) {
@@ -702,30 +712,39 @@ function setProductImage(field, url) {
   }
 }
 
-function openModal(id) {
-  editingId = id;
+function openModal(id, duplicateFrom) {
+  editingId = id || null;
   document.getElementById('product-modal-overlay').classList.remove('hidden');
-  document.getElementById('modal-title').textContent = id ? 'Editează produsul' : 'Produs nou';
+  document.getElementById('modal-title').textContent =
+    id ? 'Editează produsul' : (duplicateFrom ? 'Duplichează produsul' : 'Produs nou');
 
-  if (id) {
-    const p = allProducts.find(x => x.id === id);
-    if (!p) return;
-    populateCategorySelect(p.category || '');
-    populateSubcategorySelect(p.category || '', p.subcategory || '');
-    document.getElementById('pf-id').value       = p.id;
-    document.getElementById('pf-title').value    = p.title || '';
-    document.getElementById('pf-price').value    = p.priceNumeric || '';
-    document.getElementById('pf-badge').value    = p.badge || '';
-    document.getElementById('pf-details').value  = p.details || '';
-    document.getElementById('pf-isnew').checked  = !!p.isNew;
-    setProductImage('img1', p.imgUrl  || '');
-    setProductImage('img2', p.imgUrl2 || '');
+  const source = id ? allProducts.find(x => x.id === id) : duplicateFrom;
+
+  if (source) {
+    populateCategorySelect(source.category || '');
+    populateSubcategorySelect(source.category || '', source.subcategory || '');
+    document.getElementById('pf-id').value         = id || '';
+    document.getElementById('pf-title').value      = source.title || '';
+    document.getElementById('pf-title-ru').value   = source.title_ru || '';
+    document.getElementById('pf-title-en').value   = source.title_en || '';
+    document.getElementById('pf-price').value      = source.priceNumeric || '';
+    document.getElementById('pf-badge').value      = source.badge || '';
+    document.getElementById('pf-details').value    = source.details || '';
+    document.getElementById('pf-details-ru').value = source.details_ru || '';
+    document.getElementById('pf-details-en').value = source.details_en || '';
+    document.getElementById('pf-isnew').checked    = !!source.isNew;
+    setProductImage('img1', source.imgUrl  || '');
+    setProductImage('img2', source.imgUrl2 || '');
+    const transSection = document.getElementById('translations-section');
+    if (transSection) transSection.open = !!(source.title_ru || source.title_en || source.details_ru || source.details_en);
   } else {
     document.getElementById('product-form').reset();
     populateCategorySelect('');
     populateSubcategorySelect('', '');
     setProductImage('img1', '');
     setProductImage('img2', '');
+    const transSection = document.getElementById('translations-section');
+    if (transSection) transSection.open = false;
   }
 
   // Când se schimbă categoria → actualizează subcategoriile + câmpul "categorie nouă"
@@ -810,6 +829,10 @@ async function saveProduct() {
     badge:        badge || null,
     isNew:        badge === 'NEW' || document.getElementById('pf-isnew').checked,
     details:      document.getElementById('pf-details').value.trim(),
+    title_ru:     document.getElementById('pf-title-ru').value.trim(),
+    title_en:     document.getElementById('pf-title-en').value.trim(),
+    details_ru:   document.getElementById('pf-details-ru').value.trim(),
+    details_en:   document.getElementById('pf-details-en').value.trim(),
     imgUrl:       imgVal,
     imgUrl2:      document.getElementById('pf-img2').value.trim() || null,
   };
