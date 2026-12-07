@@ -355,6 +355,7 @@
                 <label for="f-city">Localitate <span class="req">*</span></label>
                 <select id="f-city" name="city" required>
                   <option value="">-- Selectează --</option>
+                  <option value="Ridicare">Ridicare din magazin (gratuit)</option>
                   <option value="Chișinău">Chișinău (livrare 100 MDL / gratuit la 500+ MDL)</option>
                   <option value="Alta">Altă localitate (prin poștă/curier, contra-cost)</option>
                 </select>
@@ -362,7 +363,10 @@
               <div id="delivery-other-note" class="delivery-other-note hidden">
                 📦 Livrare prin curier pe întreg teritoriul Republicii Moldova. Costul livrării se confirmă telefonic în funcție de localitate.
               </div>
-              <div class="form-group">
+              <div id="pickup-store-note" class="delivery-other-note hidden">
+                🏬 Ridici comanda de la <strong>Strada Calea Moșilor 4, Chișinău</strong>. Program: Marți – Duminică, 09:00 – 17:00 (Luni închis). Te contactăm telefonic când comanda e pregătită.
+              </div>
+              <div class="form-group" id="address-group">
                 <label for="f-address">Adresa <span class="req">*</span></label>
                 <input type="text" id="f-address" name="address" placeholder="Strada, nr., ap." required>
               </div>

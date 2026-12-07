@@ -63,11 +63,14 @@ router.post('/', orderLimiter, async (req, res) => {
   const customerPhone   = cleanStr(body.customerPhone, 40);
   const customerEmailRaw = cleanStr(body.customerEmail, 254);
   const customerCity    = cleanStr(body.customerCity, 80);
-  const customerAddress = cleanStr(body.customerAddress, 300);
   const customerNotes   = cleanStr(body.customerNotes, 500);
   const items           = Array.isArray(body.items) ? body.items : [];
 
-  if (!customerName || !customerPhone || !customerCity || !customerAddress || !items.length) {
+  const isPickup = customerCity === 'Ridicare';
+  const customerAddress = isPickup
+    ? 'Ridicare personală — Strada Calea Moșilor 4, Chișinău'
+    : cleanStr(body.customerAddress, 300);
+  if (!customerName || !customerPhone || !customerCity || (!isPickup && !customerAddress) || !items.length) {
     return res.status(400).json({ error: 'Date incomplete' });
   }
   if (customerEmailRaw && !isValidEmail(customerEmailRaw)) {
@@ -104,7 +107,8 @@ router.post('/', orderLimiter, async (req, res) => {
 
   const subtotal = resolvedItems.reduce((sum, i) => sum + i.price * i.qty, 0);
   let deliveryCost;
-  if (customerCity === 'Chișinău') deliveryCost = subtotal >= 500 ? 0 : 100;
+  if (isPickup) deliveryCost = 0;
+  else if (customerCity === 'Chișinău') deliveryCost = subtotal >= 500 ? 0 : 100;
   else deliveryCost = null; // confirmat telefonic pentru alte localități
   const total = deliveryCost === null ? `${subtotal} MDL + livrare` : `${subtotal + deliveryCost} MDL`;
 

@@ -331,8 +331,12 @@ function bindEvents() {
 }
 
 function toggleDeliveryOtherNote(city) {
-  const note = document.getElementById('delivery-other-note');
-  if (note) note.classList.toggle('hidden', city !== 'Alta');
+  const note   = document.getElementById('delivery-other-note');
+  const pickup = document.getElementById('pickup-store-note');
+  const addressGroup = document.getElementById('address-group');
+  if (note)   note.classList.toggle('hidden', city !== 'Alta');
+  if (pickup) pickup.classList.toggle('hidden', city !== 'Ridicare');
+  if (addressGroup) addressGroup.classList.toggle('hidden', city === 'Ridicare');
 }
 
 // ══════════════════════════════════════════════
@@ -732,6 +736,7 @@ function updateCartCount() {
 function getCartSubtotal() { return cart.reduce((s, i) => s + i.price * i.qty, 0); }
 function getDeliveryCost(city) {
   if (!city || city === 'Alta') return null;
+  if (city === 'Ridicare') return 0;
   return getCartSubtotal() >= FREE_DELIVERY_LIMIT ? 0 : DELIVERY_CHISINAU;
 }
 
@@ -807,6 +812,9 @@ function renderCheckoutSummary() {
   } else if (city === 'Alta') {
     if (deliveryEl) deliveryEl.innerHTML = 'Se confirmă telefonic';
     if (totalEl)    totalEl.textContent  = sub + ' MDL + livrare';
+  } else if (city === 'Ridicare') {
+    if (deliveryEl) deliveryEl.innerHTML = '<span class="free-delivery-badge">✓ Gratuit</span>';
+    if (totalEl)    totalEl.textContent  = sub + ' MDL';
   } else {
     if (deliveryEl) deliveryEl.innerHTML = del === 0
       ? '<span class="free-delivery-badge">✓ Gratuit</span>' : del + ' MDL';
@@ -836,6 +844,7 @@ async function handleCheckoutSubmit(e) {
   const total   = city === 'Alta' ? sub + ' MDL + livrare' : (sub + del) + ' MDL';
   const orderId = 'AN-' + Date.now().toString(36).toUpperCase();
   const orderDate = new Date().toLocaleString('ro-RO');
+  const PICKUP_ADDRESS = 'Ridicare personală — Strada Calea Moșilor 4, Chișinău';
 
   try {
     const res = await fetch('/api/orders', {
@@ -845,7 +854,7 @@ async function handleCheckoutSubmit(e) {
         orderId, orderDate,
         customerName: name, customerPhone: phone, customerEmail: email,
         customerCity: city === 'Alta' ? 'Altă localitate' : city,
-        customerAddress: address, customerNotes: notes,
+        customerAddress: city === 'Ridicare' ? PICKUP_ADDRESS : address, customerNotes: notes,
         items: cart, subtotal: sub, deliveryCost: del, total,
       }),
     });
@@ -865,12 +874,14 @@ async function handleCheckoutSubmit(e) {
 
 function validateCheckoutForm() {
   let valid = true;
-  [
-    { id: 'f-name',    msg: 'Introduceți numele' },
-    { id: 'f-phone',   msg: 'Introduceți telefonul' },
-    { id: 'f-city',    msg: 'Selectați localitatea' },
-    { id: 'f-address', msg: 'Introduceți adresa' },
-  ].forEach(({ id, msg }) => {
+  const city = document.getElementById('f-city')?.value;
+  const fields = [
+    { id: 'f-name',  msg: 'Introduceți numele' },
+    { id: 'f-phone', msg: 'Introduceți telefonul' },
+    { id: 'f-city',  msg: 'Selectați localitatea' },
+  ];
+  if (city !== 'Ridicare') fields.push({ id: 'f-address', msg: 'Introduceți adresa' });
+  fields.forEach(({ id, msg }) => {
     const el  = document.getElementById(id);
     el.parentElement.querySelector('.field-error')?.remove();
     el.classList.remove('error');
