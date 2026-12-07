@@ -111,10 +111,18 @@ app.use('/api/', rateLimit({
 
 // ── Blochează accesul la fișiere/directoare neintenționat expuse ──
 app.use((req, res, next) => {
-  const p = req.path.toLowerCase();
-  const blockedDirs = ['/data/', '/utils/', '/routes/', '/middleware/'];
+  // Decodăm explicit înainte de verificare — Express păstrează uneori segmentele
+  // cu %2e/%2f neinterpretate în req.path, ceea ce ar putea ocoli un filtru naiv.
+  let p;
+  try { p = decodeURIComponent(req.path).toLowerCase(); } catch { return res.status(400).json({ error: 'Cerere invalidă' }); }
+  const blockedDirs = ['/data/', '/utils/', '/routes/', '/middleware/', '/scripts/'];
   const blockedFiles = ['/package.json', '/package-lock.json', '/ecosystem.config.js', '/server.js', '/.env'];
-  if (blockedDirs.some(d => p.startsWith(d)) || blockedFiles.includes(p) || p.split('/').some(seg => seg.startsWith('.') && seg.length > 1)) {
+  if (
+    p.includes('..') ||
+    blockedDirs.some(d => p.startsWith(d)) ||
+    blockedFiles.includes(p) ||
+    p.split('/').some(seg => seg.startsWith('.') && seg.length > 1)
+  ) {
     return res.status(404).json({ error: 'Not found' });
   }
   next();

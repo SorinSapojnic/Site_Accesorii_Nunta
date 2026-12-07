@@ -46,7 +46,9 @@ for (const f of FORBIDDEN_FILES) {
 
 {
   const gitignore = fs.existsSync(rel('.gitignore')) ? fs.readFileSync(rel('.gitignore'), 'utf-8') : '';
-  const REQUIRED_IGNORES = ['.env', 'node_modules', 'data/orders.json', 'data/admin_pass.json', 'public/uploads'];
+  // public/uploads NU e în .gitignore intenționat: conține imaginile reale ale
+  // produselor (migrate din Tilda), versionate ca date permanente ale site-ului.
+  const REQUIRED_IGNORES = ['.env', 'node_modules', 'data/orders.json', 'data/admin_pass.json'];
   for (const entry of REQUIRED_IGNORES) {
     gitignore.includes(entry) ? pass(`.gitignore conține "${entry}"`) : fail(`.gitignore NU conține "${entry}"`);
   }
@@ -169,7 +171,12 @@ section('5. Conținut frontend & secrete hardcodate');
 
 {
   const SOURCE_DIRS = ['routes', 'middleware', 'utils', 'public/js', '.'];
-  const SECRET_PATTERNS = [/Nunta2024/];
+  const SECRET_PATTERNS = [
+    /Nunta2024/,
+    /\$2[aby]\$\d{2}\$[./A-Za-z0-9]{53}/, // hash bcrypt hardcodat
+    /-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----/,
+    /nicolae\.grincu@mail\.ru/, // email personal vechi, ieșit din uz
+  ];
   const SKIP_DIRS = new Set(['node_modules', '.git', 'data', 'public/uploads', 'scripts']);
   let foundSecret = false;
   let foundIn = [];
@@ -269,6 +276,24 @@ async function smokeTest() {
     [403, 404].includes(envLeak.status)
       ? pass('/.env blocat', `status=${envLeak.status}`)
       : fail('/.env NU este blocat', `status=${envLeak.status}`);
+
+    const EXTRA_BLOCKED = [
+      '/package.json', '/package-lock.json', '/ecosystem.config.js',
+      '/server.js', '/data/admin_pass.json', '/data/orders.json',
+      '/routes/orders.js', '/utils/sanitize.js', '/middleware/auth.js',
+      '/scripts/predeploy-check.js',
+    ];
+    for (const p of EXTRA_BLOCKED) {
+      const r = await httpGet(`${BASE}${p}`);
+      [403, 404].includes(r.status)
+        ? pass(`${p} blocat`, `status=${r.status}`)
+        : fail(`${p} NU este blocat`, `status=${r.status}`);
+    }
+
+    const traversal = await httpGet(`${BASE}/uploads/..%2f..%2fserver.js`);
+    [400, 403, 404].includes(traversal.status)
+      ? pass('Path traversal în /uploads/ blocat', `status=${traversal.status}`)
+      : fail('Path traversal în /uploads/ NU este blocat', `status=${traversal.status}`);
   } catch (err) {
     fail('Smoke test a eșuat în timpul rulării', err.message);
   } finally {

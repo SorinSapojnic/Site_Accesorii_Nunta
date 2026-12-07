@@ -135,7 +135,7 @@ router.post('/', orderLimiter, async (req, res) => {
     return res.status(500).json({ error: 'Eroare la salvarea comenzii' });
   }
 
-  const orderEmail = process.env.ORDER_EMAIL || 'nicolae.grincu@mail.ru';
+  const orderEmail = process.env.ORDER_EMAIL;
   const deliveryStr = deliveryCost === 0 ? '✓ Gratuit' :
                       deliveryCost === null ? 'Se confirmă telefonic' :
                       deliveryCost + ' MDL';
