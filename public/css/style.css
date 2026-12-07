@@ -1622,6 +1622,13 @@ em { font-style: italic; color: var(--gold-dark); }
 .social-link.viber:hover { background: #665CAC; color: #fff; transform: scale(1.1); }
 .social-link.whatsapp { background: rgba(37,211,102,.15); color: #7ee8a2; }
 .social-link.whatsapp:hover { background: #25D366; color: #fff; transform: scale(1.1); }
+.social-link.instagram { background: rgba(225,48,108,.15); color: #e8a0bd; }
+.social-link.instagram:hover {
+  background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
+  color: #fff; transform: scale(1.1);
+}
+.social-link.tiktok { background: rgba(255,255,255,.1); color: #d0d0d0; }
+.social-link.tiktok:hover { background: #000; color: #fff; transform: scale(1.1); }
 .footer-divider {
   height: 1px;
   background: rgba(255,255,255,.08);
