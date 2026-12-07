@@ -1548,6 +1548,8 @@ em { font-style: italic; color: var(--gold-dark); }
 .float-btn svg { width: 26px; height: 26px; }
 .whatsapp-btn { background: #25D366; color: #fff; }
 .viber-btn { background: #665CAC; color: #fff; }
+.instagram-btn { background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); color: #fff; }
+.tiktok-btn { background: #000; color: #fff; }
 
 /* ══════════════════════════════════════════════
    TOAST
