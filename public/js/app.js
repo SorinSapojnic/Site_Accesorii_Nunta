@@ -39,6 +39,9 @@ let currentProductQty = 1;
 // INIT
 // ══════════════════════════════════════════════
 document.addEventListener('DOMContentLoaded', async () => {
+  applyStaticI18n();
+  renderLangSwitcher('lang-switcher-desktop');
+  renderLangSwitcher('lang-switcher-mobile');
   showLoadingOverlay(true);
   await loadProducts();
   showLoadingOverlay(false);
@@ -119,7 +122,7 @@ function showLoadingOverlay(show) {
     el = document.createElement('div');
     el.id = 'page-loader';
     el.style.cssText = 'position:fixed;inset:0;background:#fdfaf6;display:flex;align-items:center;justify-content:center;z-index:9999;transition:opacity .4s';
-    el.innerHTML = '<div style="text-align:center"><div class="loading-spinner"></div><p style="font-family:\'Cormorant Garamond\',serif;color:#8b6355;font-size:1.1rem;margin-top:12px">Se încarcă...</p></div>';
+    el.innerHTML = `<div style="text-align:center"><div class="loading-spinner"></div><p style="font-family:'Cormorant Garamond',serif;color:#8b6355;font-size:1.1rem;margin-top:12px">${t('loading')}</p></div>`;
     document.body.appendChild(el);
   }
   if (show) { el.style.opacity = '1'; el.style.pointerEvents = 'all'; }
@@ -134,7 +137,7 @@ async function loadProducts() {
   } catch (e) {
     console.error('Eroare products API:', e);
     allProducts = [];
-    showToast('Eroare la încărcarea produselor.', 'error');
+    showToast(t('toast.loaderror'), 'error');
   }
 }
 
@@ -298,7 +301,7 @@ function bindEvents() {
   document.getElementById('cart-close')?.addEventListener('click', closeCart);
   document.getElementById('cart-overlay')?.addEventListener('click', closeCart);
   document.getElementById('checkout-btn')?.addEventListener('click', () => {
-    if (!cart.length) { showToast('Coșul tău este gol!', 'error'); return; }
+    if (!cart.length) { showToast(t('toast.cartempty'), 'error'); return; }
     closeCart(); showView('checkout');
   });
   document.getElementById('continue-shopping')?.addEventListener('click', () => { closeCart(); showView('catalog'); });
@@ -357,8 +360,8 @@ function renderCategoryCards() {
     const total = allProducts.filter(p => p.category === cat).length;
     return `<div class="cat-card" data-cat="${esc(cat)}" data-view="catalog">
       <span class="cat-icon">${CATEGORY_ICONS[cat] || '✦'}</span>
-      <span class="cat-name">${esc(cat)}</span>
-      <span class="cat-count">${total} produse</span>
+      <span class="cat-name">${esc(trCategory(cat))}</span>
+      <span class="cat-count">${total} ${t('cats.count')}</span>
     </div>`;
   }).join('');
   revealGrid(grid, '.cat-card');
@@ -377,7 +380,7 @@ function renderMobileNavCats() {
   if (!el) return;
   el.innerHTML = getCategories().map(cat =>
     `<a href="#" class="mobile-nav-cat-item" data-cat="${esc(cat)}" data-view="catalog">
-      ${CATEGORY_ICONS[cat] || '✦'} ${esc(cat)}
+      ${CATEGORY_ICONS[cat] || '✦'} ${esc(trCategory(cat))}
     </a>`
   ).join('');
 }
@@ -386,7 +389,7 @@ function renderFooterCats() {
   const el = document.getElementById('footer-cats');
   if (!el) return;
   el.innerHTML = getCategories().slice(0, 8).map(cat =>
-    `<a href="#" data-cat="${esc(cat)}" data-view="catalog">${esc(cat)}</a>`
+    `<a href="#" data-cat="${esc(cat)}" data-view="catalog">${esc(trCategory(cat))}</a>`
   ).join('');
 }
 
@@ -407,11 +410,17 @@ function applyFilters() {
   if (activeSubcategory) products = products.filter(p => p.subcategory === activeSubcategory);
   if (searchQuery) {
     const q = searchQuery.toLowerCase();
+    const lang = getLang();
+    const suf = lang === 'ro' ? '' : '_' + lang;
     products = products.filter(p =>
       (p.title||'').toLowerCase().includes(q) ||
+      (p[`title${suf}`]||'').toLowerCase().includes(q) ||
       (p.category||'').toLowerCase().includes(q) ||
+      (p[`category${suf}`]||'').toLowerCase().includes(q) ||
       (p.subcategory||'').toLowerCase().includes(q) ||
+      (p[`subcategory${suf}`]||'').toLowerCase().includes(q) ||
       (p.details||'').toLowerCase().includes(q) ||
+      (p[`details${suf}`]||'').toLowerCase().includes(q) ||
       (p.sku||'').toLowerCase().includes(q)
     );
   }
@@ -433,9 +442,9 @@ function renderCatalogGrid() {
   const totalPages = Math.ceil(total / PRODUCTS_PER_PAGE);
   const start      = (currentPage - 1) * PRODUCTS_PER_PAGE;
   const page       = filteredProducts.slice(start, start + PRODUCTS_PER_PAGE);
-  if (countEl) countEl.textContent = `${total} produse`;
+  if (countEl) countEl.textContent = `${total} ${t('catalog.resultscount')}`;
   if (!page.length) {
-    grid.innerHTML = `<div class="products-empty"><p>Nu au fost găsite produse.<br><small>Încearcă să modifici filtrele sau căutarea.</small></p></div>`;
+    grid.innerHTML = `<div class="products-empty"><p>${t('catalog.empty')}<br><small>${t('catalog.empty.hint')}</small></p></div>`;
     document.getElementById('pagination').innerHTML = '';
     return;
   }
@@ -447,24 +456,27 @@ function renderProductCard(p) {
   const isSoldOut = p.badge === 'SOLD OUT';
   const badge = p.badge
     ? `<span class="product-badge${p.badge==='PROMO'?' badge-promo':''}${isSoldOut?' badge-soldout':''}">${esc(p.badge)}</span>` : '';
+  const title = trField(p, 'title');
+  const details = trField(p, 'details');
+  const catLabel = p.subcategory ? trSubcategory(p.subcategory) : trCategory(p.category);
   const img2 = p.imgUrl2
-    ? `<img class="product-img-secondary" src="${esc(p.imgUrl2)}" alt="${esc(p.title)}" loading="lazy">` : '';
+    ? `<img class="product-img-secondary" src="${esc(p.imgUrl2)}" alt="${esc(title)}" loading="lazy">` : '';
   return `
     <div class="product-card${isSoldOut?' is-soldout':''}" data-id="${esc(p.id)}">
       <div class="product-img-wrap">
         ${badge}
-        <img class="product-img-primary" src="${esc(p.imgUrl)}" alt="${esc(p.title)}" loading="lazy">
+        <img class="product-img-primary" src="${esc(p.imgUrl)}" alt="${esc(title)}" loading="lazy">
         ${img2}
       </div>
       <div class="product-body">
-        <span class="product-cat-label">${esc(p.subcategory || p.category)}</span>
-        <div class="product-title">${esc(p.title)}</div>
-        ${p.details ? `<div class="product-details">${esc(p.details)}</div>` : ''}
+        <span class="product-cat-label">${esc(catLabel)}</span>
+        <div class="product-title">${esc(title)}</div>
+        ${details ? `<div class="product-details">${esc(details)}</div>` : ''}
       </div>
       <div class="product-footer">
         <span class="product-price">${p.priceNumeric} MDL</span>
         <button class="add-to-cart-btn${isSoldOut?' soldout':''}" data-id="${esc(p.id)}"
-                title="${isSoldOut?'Stoc epuizat':'Adaugă în coș'}" ${isSoldOut?'disabled':''}>${isSoldOut?'✕':'+'}</button>
+                title="${isSoldOut?t('product.soldout.title'):t('product.addtocart.title')}" ${isSoldOut?'disabled':''}>${isSoldOut?'✕':'+'}</button>
       </div>
     </div>`;
 }
@@ -486,18 +498,18 @@ function renderSidebarCats() {
       // Categorie simplă — un singur buton fără dropdown
       return `<div class="sidebar-cat-group">
         <button class="sidebar-cat-toggle sidebar-cat-simple${isActive?' active':''}" data-cat="${esc(cat)}">
-          <span>${CATEGORY_ICONS[cat]||'✦'} ${esc(cat)}</span>
+          <span>${CATEGORY_ICONS[cat]||'✦'} ${esc(trCategory(cat))}</span>
         </button>
       </div>`;
     }
 
     const subs = subArr.map(sub =>
       `<span class="sidebar-subcat-item${sub===activeSubcategory?' active':''}"
-        data-cat="${esc(cat)}" data-sub="${esc(sub)}">${esc(sub)}</span>`
+        data-cat="${esc(cat)}" data-sub="${esc(sub)}">${esc(trSubcategory(sub))}</span>`
     ).join('');
     return `<div class="sidebar-cat-group">
       <button class="sidebar-cat-toggle${isActive?' active open':''}" data-cat="${esc(cat)}">
-        <span>${CATEGORY_ICONS[cat]||'✦'} ${esc(cat)}</span>
+        <span>${CATEGORY_ICONS[cat]||'✦'} ${esc(trCategory(cat))}</span>
         <span class="toggle-icon">▾</span>
       </button>
       <div class="sidebar-subcat-list${isActive?' open':''}">${subs}</div>
@@ -551,10 +563,10 @@ function renderSidebarCats() {
 function renderCatalogBreadcrumb() {
   const el = document.getElementById('catalog-breadcrumb');
   if (!el) return;
-  let html = '<span>Catalog</span>';
-  if (activeCategory)    html += ` <span>/ ${esc(activeCategory)}</span>`;
-  if (activeSubcategory) html += ` <span>/ ${esc(activeSubcategory)}</span>`;
-  if (searchQuery)       html += ` <span>/ Căutare: "${esc(searchQuery)}"</span>`;
+  let html = `<span>${t('catalog.breadcrumb')}</span>`;
+  if (activeCategory)    html += ` <span>/ ${esc(trCategory(activeCategory))}</span>`;
+  if (activeSubcategory) html += ` <span>/ ${esc(trSubcategory(activeSubcategory))}</span>`;
+  if (searchQuery)       html += ` <span>/ ${t('catalog.search.breadcrumb')}: "${esc(searchQuery)}"</span>`;
   el.innerHTML = html;
 }
 
@@ -590,12 +602,14 @@ function renderProductPage(id) {
   const isSoldOut = p.badge === 'SOLD OUT';
   const el = document.getElementById('product-page');
   const related = allProducts.filter(x => x.category === p.category && x.id !== id).slice(0, 4);
+  const title = trField(p, 'title');
+  const details = trField(p, 'details');
   el.innerHTML = `
-    <button class="product-back" onclick="history.back()">← Înapoi la catalog</button>
+    <button class="product-back" onclick="history.back()">${t('product.back')}</button>
     <div class="product-detail-grid">
       <div class="product-gallery">
         <div class="product-gallery-main">
-          <img id="gallery-main-img" src="${esc(p.imgUrl)}" alt="${esc(p.title)}">
+          <img id="gallery-main-img" src="${esc(p.imgUrl)}" alt="${esc(title)}">
         </div>
         ${p.imgUrl2 ? `
         <div class="product-gallery-thumbs">
@@ -606,13 +620,13 @@ function renderProductPage(id) {
         </div>` : ''}
       </div>
       <div class="product-info">
-        <div class="product-info-cat">${esc(p.category)} › ${esc(p.subcategory||'')}</div>
-        <h1 class="product-info-title">${esc(p.title)}</h1>
+        <div class="product-info-cat">${esc(trCategory(p.category))} › ${esc(p.subcategory ? trSubcategory(p.subcategory) : '')}</div>
+        <h1 class="product-info-title">${esc(title)}</h1>
         ${p.sku ? `<div class="product-info-sku">${esc(p.sku)}</div>` : ''}
-        ${p.details ? `<div class="product-info-details">${esc(p.details)}</div>` : ''}
+        ${details ? `<div class="product-info-details">${esc(details)}</div>` : ''}
         <div class="product-info-price">${p.priceNumeric} MDL</div>
         ${isSoldOut ? `
-        <div class="product-soldout-msg">✕ Momentan stoc epuizat</div>
+        <div class="product-soldout-msg">${t('product.soldout')}</div>
         ` : `
         <div class="product-qty-row">
           <div class="qty-control">
@@ -621,21 +635,21 @@ function renderProductPage(id) {
             <button class="qty-btn" onclick="changeQty(1)">+</button>
           </div>
           <button class="btn btn-primary add-to-cart-full" onclick="addToCart('${esc(id)}', currentProductQty)">
-            🛍️ Adaugă în coș
+            ${t('product.addtocart')}
           </button>
         </div>
         `}
         <div class="product-delivery-note">
           🚚 ${p.priceNumeric >= FREE_DELIVERY_LIMIT
-            ? '<strong>Livrare gratuită</strong> în Chișinău!'
-            : `Livrare Chișinău: <strong>100 MDL</strong> (gratuit la 500+ MDL)`}
+            ? t('product.freedelivery')
+            : t('product.deliverynote')}
         </div>
         ${p.badge ? `<span class="product-badge" style="position:static;display:inline-block;margin-top:8px">${esc(p.badge)}</span>` : ''}
       </div>
     </div>
     ${related.length ? `
     <div class="product-related">
-      <h3>Produse similare</h3>
+      <h3>${t('product.related')}</h3>
       <div class="products-grid">${related.map(renderProductCard).join('')}</div>
     </div>` : ''}`;
   initGalleryZoom();
@@ -687,7 +701,7 @@ function addToCart(id, qty = 1) {
   if (existing) existing.qty += qty;
   else cart.push({ id, qty, title: p.title, price: p.priceNumeric, img: p.imgUrl, details: p.details });
   saveCart(); updateCartCount(); renderCart();
-  showToast(`"${p.title}" adăugat în coș 🛍️`, 'success');
+  showToast(`"${trField(p, 'title')}" ${t('toast.addedtocart')}`, 'success');
   document.querySelectorAll(`.add-to-cart-btn[data-id="${id}"]`).forEach(btn => {
     if (btn.disabled) return;
     const original = btn.innerHTML;
@@ -699,7 +713,7 @@ function addToCart(id, qty = 1) {
   if (fullBtn && currentProductId === id) {
     const original = fullBtn.innerHTML;
     fullBtn.classList.add('added');
-    fullBtn.innerHTML = '✓ Adăugat în coș!';
+    fullBtn.innerHTML = t('product.added');
     setTimeout(() => { fullBtn.classList.remove('added'); fullBtn.innerHTML = original; }, 1200);
   }
 }
@@ -750,12 +764,16 @@ function renderCart() {
     emptyEl.classList.add('show'); return;
   }
   footerEl.style.display = 'flex'; emptyEl.classList.remove('show');
-  listEl.innerHTML = cart.map(item => `
+  listEl.innerHTML = cart.map(item => {
+    const prod = allProducts.find(x => x.id === item.id);
+    const title = prod ? trField(prod, 'title') : item.title;
+    const details = prod ? trField(prod, 'details') : item.details;
+    return `
     <div class="cart-item">
-      <div class="cart-item-img"><img src="${esc(item.img)}" alt="${esc(item.title)}" loading="lazy"></div>
+      <div class="cart-item-img"><img src="${esc(item.img)}" alt="${esc(title)}" loading="lazy"></div>
       <div class="cart-item-info">
-        <div class="cart-item-title">${esc(item.title)}</div>
-        ${item.details ? `<div class="cart-item-details">${esc(item.details)}</div>` : ''}
+        <div class="cart-item-title">${esc(title)}</div>
+        ${details ? `<div class="cart-item-details">${esc(details)}</div>` : ''}
         <div class="cart-item-row">
           <div class="cart-item-qty">
             <button class="cart-qty-btn" onclick="updateCartQty('${esc(item.id)}',-1)">−</button>
@@ -766,11 +784,12 @@ function renderCart() {
           <button class="cart-item-remove" onclick="animateRemoveCartItem(this,'${esc(item.id)}')">✕</button>
         </div>
       </div>
-    </div>`).join('');
+    </div>`;
+  }).join('');
   const sub      = getCartSubtotal();
   const delivery = getDeliveryCost('Chișinău');
   document.getElementById('cart-subtotal').textContent = sub + ' MDL';
-  document.getElementById('cart-delivery').textContent = delivery === 0 ? '✓ Gratuit' : delivery + ' MDL';
+  document.getElementById('cart-delivery').textContent = delivery === 0 ? t('checkout.summary.free') : delivery + ' MDL';
   document.getElementById('cart-total').textContent    = (sub + (delivery || 0)) + ' MDL';
 }
 
@@ -792,15 +811,19 @@ function renderCheckoutSummary() {
   const deliveryEl = document.getElementById('summary-delivery');
   const totalEl    = document.getElementById('summary-total');
   if (!itemsList) return;
-  itemsList.innerHTML = cart.map(item => `
+  itemsList.innerHTML = cart.map(item => {
+    const prod = allProducts.find(x => x.id === item.id);
+    const title = prod ? trField(prod, 'title') : item.title;
+    return `
     <div class="checkout-item">
-      <div class="checkout-item-img"><img src="${esc(item.img)}" alt="${esc(item.title)}" loading="lazy"></div>
+      <div class="checkout-item-img"><img src="${esc(item.img)}" alt="${esc(title)}" loading="lazy"></div>
       <div class="checkout-item-info">
-        <div class="checkout-item-title">${esc(item.title)}</div>
+        <div class="checkout-item-title">${esc(title)}</div>
         <div class="checkout-item-sub">x${item.qty}</div>
       </div>
       <span class="checkout-item-price">${item.price * item.qty} MDL</span>
-    </div>`).join('');
+    </div>`;
+  }).join('');
   const sub  = getCartSubtotal();
   const city = document.getElementById('f-city')?.value;
   const del  = getDeliveryCost(city);
@@ -810,14 +833,14 @@ function renderCheckoutSummary() {
     if (deliveryEl) deliveryEl.textContent = '—';
     if (totalEl)    totalEl.textContent    = sub + ' MDL';
   } else if (city === 'Alta') {
-    if (deliveryEl) deliveryEl.innerHTML = 'Se confirmă telefonic';
-    if (totalEl)    totalEl.textContent  = sub + ' MDL + livrare';
+    if (deliveryEl) deliveryEl.innerHTML = t('checkout.summary.deliveryconfirm');
+    if (totalEl)    totalEl.textContent  = sub + t('checkout.summary.plusdelivery');
   } else if (city === 'Ridicare') {
-    if (deliveryEl) deliveryEl.innerHTML = '<span class="free-delivery-badge">✓ Gratuit</span>';
+    if (deliveryEl) deliveryEl.innerHTML = `<span class="free-delivery-badge">${t('checkout.summary.free')}</span>`;
     if (totalEl)    totalEl.textContent  = sub + ' MDL';
   } else {
     if (deliveryEl) deliveryEl.innerHTML = del === 0
-      ? '<span class="free-delivery-badge">✓ Gratuit</span>' : del + ' MDL';
+      ? `<span class="free-delivery-badge">${t('checkout.summary.free')}</span>` : del + ' MDL';
     if (totalEl) totalEl.textContent = (sub + del) + ' MDL';
   }
 }
@@ -843,7 +866,8 @@ async function handleCheckoutSubmit(e) {
   const del     = getDeliveryCost(city);
   const total   = city === 'Alta' ? sub + ' MDL + livrare' : (sub + del) + ' MDL';
   const orderId = 'AN-' + Date.now().toString(36).toUpperCase();
-  const orderDate = new Date().toLocaleString('ro-RO');
+  const LOCALE_MAP = { ro: 'ro-RO', ru: 'ru-RU', en: 'en-US' };
+  const orderDate = new Date().toLocaleString(LOCALE_MAP[getLang()] || 'ro-RO');
   const PICKUP_ADDRESS = 'Ridicare personală — Strada Calea Moșilor 4, Chișinău';
 
   try {
@@ -865,7 +889,7 @@ async function handleCheckoutSubmit(e) {
     showView('success');
   } catch (err) {
     console.error(err);
-    showToast('Eroare la trimiterea comenzii. Contactați-ne telefonic.', 'error');
+    showToast(t('toast.ordererror'), 'error');
     btn.disabled = false;
     btnText.classList.remove('hidden');
     btnLoad.classList.add('hidden');
@@ -876,11 +900,11 @@ function validateCheckoutForm() {
   let valid = true;
   const city = document.getElementById('f-city')?.value;
   const fields = [
-    { id: 'f-name',  msg: 'Introduceți numele' },
-    { id: 'f-phone', msg: 'Introduceți telefonul' },
-    { id: 'f-city',  msg: 'Selectați localitatea' },
+    { id: 'f-name',  msg: t('validate.name') },
+    { id: 'f-phone', msg: t('validate.phone') },
+    { id: 'f-city',  msg: t('validate.city') },
   ];
-  if (city !== 'Ridicare') fields.push({ id: 'f-address', msg: 'Introduceți adresa' });
+  if (city !== 'Ridicare') fields.push({ id: 'f-address', msg: t('validate.address') });
   fields.forEach(({ id, msg }) => {
     const el  = document.getElementById(id);
     el.parentElement.querySelector('.field-error')?.remove();

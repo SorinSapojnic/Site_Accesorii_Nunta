@@ -20,13 +20,14 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,600&family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <script src="js/i18n.js"></script>
 </head>
 <body>
 
 <!-- ═══════════════════════ HEADER ═══════════════════════ -->
 <header id="main-header">
   <div class="header-inner container">
-    <button class="hamburger" id="hamburger" aria-label="Meniu">
+    <button class="hamburger" id="hamburger" data-i18n-aria="menu.label" aria-label="Meniu">
       <span></span><span></span><span></span>
     </button>
 
@@ -35,16 +36,17 @@
     </a>
 
     <nav class="main-nav" id="main-nav">
-      <a href="#" data-view="home" class="nav-link">Acasă</a>
-      <a href="#" data-view="catalog" class="nav-link">Catalog</a>
-      <a href="#contact-section" class="nav-link nav-scroll">Contact</a>
+      <a href="#" data-view="home" class="nav-link" data-i18n="nav.home">Acasă</a>
+      <a href="#" data-view="catalog" class="nav-link" data-i18n="nav.catalog">Catalog</a>
+      <a href="#contact-section" class="nav-link nav-scroll" data-i18n="nav.contact">Contact</a>
     </nav>
 
     <div class="header-actions">
-      <button class="icon-btn" id="search-toggle" aria-label="Căutare">
+      <div class="lang-switcher" id="lang-switcher-desktop"></div>
+      <button class="icon-btn" id="search-toggle" data-i18n-aria="search.label" aria-label="Căutare">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg>
       </button>
-      <button class="icon-btn cart-toggle-btn" id="cart-toggle" aria-label="Coș">
+      <button class="icon-btn cart-toggle-btn" id="cart-toggle" data-i18n-aria="cart.label" aria-label="Coș">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
         <span class="cart-badge" id="cart-count">0</span>
       </button>
@@ -52,7 +54,7 @@
   </div>
   <div class="search-bar-wrap" id="search-bar-wrap">
     <div class="container">
-      <input type="search" id="header-search" placeholder="Caută produse... (ex: lumânări, pahare, buchet)" autocomplete="off">
+      <input type="search" id="header-search" data-i18n-ph="search.placeholder" placeholder="Caută produse... (ex: lumânări, pahare, buchet)" autocomplete="off">
       <button class="search-clear" id="search-clear">✕</button>
     </div>
   </div>
@@ -62,12 +64,13 @@
 <div class="mobile-overlay" id="mobile-overlay"></div>
 <nav class="mobile-nav" id="mobile-nav">
   <button class="mobile-nav-close" id="mobile-nav-close">✕</button>
-  <a href="#" data-view="home" class="mobile-nav-link">🏠 Acasă</a>
-  <a href="#" data-view="catalog" class="mobile-nav-link">🛍️ Catalog</a>
+  <a href="#" data-view="home" class="mobile-nav-link" data-i18n="mnav.home">🏠 Acasă</a>
+  <a href="#" data-view="catalog" class="mobile-nav-link" data-i18n="mnav.catalog">🛍️ Catalog</a>
   <div class="mobile-nav-divider"></div>
   <div class="mobile-nav-cats" id="mobile-nav-cats"></div>
   <div class="mobile-nav-divider"></div>
-  <a href="#contact-section" class="mobile-nav-link nav-scroll">📍 Contact</a>
+  <a href="#contact-section" class="mobile-nav-link nav-scroll" data-i18n="mnav.contact">📍 Contact</a>
+  <div class="lang-switcher" id="lang-switcher-mobile"></div>
   <div class="mobile-nav-contact">
     <a href="tel:+37369488656">📞 +373 69 488 656</a>
   </div>
@@ -89,21 +92,21 @@
         <span class="hero-ring hero-ring-4"></span>
       </div>
       <div class="hero-content">
-        <p class="hero-pretitle">Magazin accesorii nuntă · Chișinău</p>
-        <h1 class="hero-title">Fiecare detaliu<br><em>contează</em></h1>
+        <p class="hero-pretitle" data-i18n="hero.pretitle">Magazin accesorii nuntă · Chișinău</p>
+        <h1 class="hero-title"><span data-i18n="hero.title1">Fiecare detaliu</span><br><em data-i18n="hero.title2">contează</em></h1>
         <div class="hero-line"></div>
-        <p class="hero-sub">
+        <p class="hero-sub" data-i18n="hero.sub">
           Lumânări, buchete, pahare, invitații și tot ce ai nevoie<br>
           pentru nunta viselor tale — livrate în Chișinău și toată Moldova
         </p>
         <div class="hero-cta">
-          <button class="btn btn-gold btn-lg" data-view="catalog">✦ Explorează Catalogul</button>
-          <a href="tel:+37369488656" class="btn btn-outline btn-lg">📞 Sună-ne acum</a>
+          <button class="btn btn-gold btn-lg" data-view="catalog" data-i18n="hero.cta1">✦ Explorează Catalogul</button>
+          <a href="tel:+37369488656" class="btn btn-outline btn-lg" data-i18n="hero.cta2">📞 Sună-ne acum</a>
         </div>
       </div>
       <div class="hero-scroll" onclick="document.querySelector('.section-categories').scrollIntoView({behavior:'smooth'})">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 9l6 6 6-6"/></svg>
-        <span>Scroll</span>
+        <span data-i18n="hero.scroll">Scroll</span>
       </div>
     </div>
 
@@ -111,9 +114,9 @@
     <section class="section-categories">
       <div class="container">
         <div class="section-center reveal">
-          <div class="section-eyebrow" style="justify-content:center">Colecțiile noastre</div>
-          <h2 class="section-title">Explorează Categoriile</h2>
-          <p class="section-sub">Tot ce ai nevoie pentru ziua ta specială, într-un singur loc</p>
+          <div class="section-eyebrow" style="justify-content:center" data-i18n="cats.eyebrow">Colecțiile noastre</div>
+          <h2 class="section-title" data-i18n="cats.title">Explorează Categoriile</h2>
+          <p class="section-sub" data-i18n="cats.sub">Tot ce ai nevoie pentru ziua ta specială, într-un singur loc</p>
         </div>
         <div class="categories-grid" id="categories-grid"></div>
       </div>
@@ -124,11 +127,11 @@
       <div class="container">
         <div class="section-header reveal">
           <div>
-            <div class="section-eyebrow" style="justify-content:flex-start">Ultimele noutăți</div>
-            <h2 class="section-title" style="text-align:left">Produse Noi</h2>
-            <p class="section-sub" style="text-align:left; margin-bottom:0">Proaspăt adăugate în colecție</p>
+            <div class="section-eyebrow" style="justify-content:flex-start" data-i18n="new.eyebrow">Ultimele noutăți</div>
+            <h2 class="section-title" style="text-align:left" data-i18n="new.title">Produse Noi</h2>
+            <p class="section-sub" style="text-align:left; margin-bottom:0" data-i18n="new.sub">Proaspăt adăugate în colecție</p>
           </div>
-          <button class="btn btn-outline" data-view="catalog" data-filter="new">Vezi toate →</button>
+          <button class="btn btn-outline" data-view="catalog" data-filter="new" data-i18n="new.seeall">Vezi toate →</button>
         </div>
         <div class="products-grid" id="new-products-grid"></div>
       </div>
@@ -138,30 +141,30 @@
     <section class="section-benefits">
       <div class="container">
         <div class="section-center reveal">
-          <div class="section-eyebrow" style="justify-content:center">De ce noi</div>
-          <h2 class="section-title">Cumpărături fără griji</h2>
-          <p class="section-sub">Simplitate, calitate și livrare rapidă — promisiunea noastră</p>
+          <div class="section-eyebrow" style="justify-content:center" data-i18n="benefits.eyebrow">De ce noi</div>
+          <h2 class="section-title" data-i18n="benefits.title">Cumpărături fără griji</h2>
+          <p class="section-sub" data-i18n="benefits.sub">Simplitate, calitate și livrare rapidă — promisiunea noastră</p>
         </div>
         <div class="benefits-grid">
           <div class="benefit-card reveal">
             <span class="benefit-icon">🚚</span>
-            <h3>Livrare în Chișinău</h3>
-            <p>100 MDL la comenzi sub 500 MDL. Complet gratuit la comenzi de 500 MDL sau mai mult.</p>
+            <h3 data-i18n="benefits.1.title">Livrare în Chișinău</h3>
+            <p data-i18n="benefits.1.text">100 MDL la comenzi sub 500 MDL. Complet gratuit la comenzi de 500 MDL sau mai mult.</p>
           </div>
           <div class="benefit-card reveal">
             <span class="benefit-icon">💳</span>
-            <h3>Ramburs la livrare</h3>
-            <p>Plata se face la primirea coletului. Fără riscuri, fără avans, 100% siguranță.</p>
+            <h3 data-i18n="benefits.2.title">Ramburs la livrare</h3>
+            <p data-i18n="benefits.2.text">Plata se face la primirea coletului. Fără riscuri, fără avans, 100% siguranță.</p>
           </div>
           <div class="benefit-card reveal">
             <span class="benefit-icon">🌸</span>
-            <h3>Calitate garantată</h3>
-            <p>Fiecare produs este atent selectat pentru a fi perfect la ziua ta specială.</p>
+            <h3 data-i18n="benefits.3.title">Calitate garantată</h3>
+            <p data-i18n="benefits.3.text">Fiecare produs este atent selectat pentru a fi perfect la ziua ta specială.</p>
           </div>
           <div class="benefit-card reveal">
             <span class="benefit-icon">📦</span>
-            <h3>Toată Moldova</h3>
-            <p>Livrăm în orice colț al Republicii Moldova prin poștă sau servicii de curier.</p>
+            <h3 data-i18n="benefits.4.title">Toată Moldova</h3>
+            <p data-i18n="benefits.4.text">Livrăm în orice colț al Republicii Moldova prin poștă sau servicii de curier.</p>
           </div>
         </div>
       </div>
@@ -171,9 +174,9 @@
     <section class="section-contact" id="contact-section">
       <div class="container">
         <div class="section-center reveal" style="margin-bottom: 48px;">
-          <div class="section-eyebrow" style="justify-content:center; color: var(--gold-shine)">Suntem aproape</div>
-          <h2 class="section-title" style="color:#fff">Contactează-ne</h2>
-          <p class="section-sub" style="color:rgba(255,255,255,.55); margin-bottom:0">Răspundem rapid pe Viber, WhatsApp sau telefon</p>
+          <div class="section-eyebrow" style="justify-content:center; color: var(--gold-shine)" data-i18n="contact.eyebrow">Suntem aproape</div>
+          <h2 class="section-title" style="color:#fff" data-i18n="contact.title">Contactează-ne</h2>
+          <p class="section-sub" style="color:rgba(255,255,255,.55); margin-bottom:0" data-i18n="contact.sub">Răspundem rapid pe Viber, WhatsApp sau telefon</p>
         </div>
         <div class="contact-strip">
           <div class="contact-item">
@@ -181,7 +184,7 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
             </div>
             <div>
-              <strong>Telefon</strong>
+              <strong data-i18n="contact.phone">Telefon</strong>
               <a href="tel:+37369488656">+373 69 488 656</a>
             </div>
           </div>
@@ -190,8 +193,8 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
             </div>
             <div>
-              <strong>Locație</strong>
-              <span>Strada Calea Moșilor 4, Chișinău, Republica Moldova</span>
+              <strong data-i18n="contact.location">Locație</strong>
+              <span data-i18n="contact.address">Strada Calea Moșilor 4, Chișinău, Republica Moldova</span>
             </div>
           </div>
           <div class="contact-item">
@@ -199,8 +202,8 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="m8 21 4-4 4 4"/><path d="M12 17v4"/></svg>
             </div>
             <div>
-              <strong>Program</strong>
-              <span>Luni: Închis<br>Marți – Duminică: 09:00 – 17:00</span>
+              <strong data-i18n="contact.schedule">Program</strong>
+              <span><span data-i18n="contact.closed.mon">Luni: Închis</span><br><span data-i18n="contact.hours">Marți – Duminică: 09:00 – 17:00</span></span>
             </div>
           </div>
           <div class="contact-item">
@@ -208,8 +211,8 @@
               <svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.4 0C5.6.3 1.3 4.5 1 10.3c-.2 3.3.7 6.3 2.8 8.6.3.3.4.6.3.9l-.5 2.7c-.1.4.3.8.7.6l2.8-.9c.3-.1.6 0 .9.1 1.2.6 2.5.9 3.9 1 6.7.4 12.4-4.6 12.1-11.4C23.7 4.9 18.2-.4 11.4 0z"/></svg>
             </div>
             <div>
-              <strong>Viber / WhatsApp</strong>
-              <a href="viber://chat?number=%2B37369488656">Scrie-ne acum</a>
+              <strong data-i18n="contact.viber">Viber / WhatsApp</strong>
+              <a href="viber://chat?number=%2B37369488656" data-i18n="contact.writeus">Scrie-ne acum</a>
             </div>
           </div>
         </div>
@@ -221,35 +224,35 @@
       <div class="container">
         <div class="map-inner">
           <div class="map-info reveal">
-            <div class="section-eyebrow" style="justify-content:flex-start">Ne găsești ușor</div>
-            <h2 class="map-info-title">Vino să ne<br><em>vizitezi</em></h2>
+            <div class="section-eyebrow" style="justify-content:flex-start" data-i18n="map.eyebrow">Ne găsești ușor</div>
+            <h2 class="map-info-title"><span data-i18n="map.title1">Vino să ne</span><br><em data-i18n="map.title2">vizitezi</em></h2>
             <div class="map-info-details">
               <div class="map-detail-row">
                 <div class="map-detail-icon">📍</div>
                 <div class="map-detail-text">
-                  <strong>Adresă</strong>
-                  <span>Strada Calea Moșilor 4, Chișinău, Republica Moldova</span>
+                  <strong data-i18n="map.address">Adresă</strong>
+                  <span data-i18n="contact.address">Strada Calea Moșilor 4, Chișinău, Republica Moldova</span>
                 </div>
               </div>
               <div class="map-detail-row">
                 <div class="map-detail-icon">📞</div>
                 <div class="map-detail-text">
-                  <strong>Telefon</strong>
+                  <strong data-i18n="map.phone">Telefon</strong>
                   <a href="tel:+37369488656">+373 69 488 656</a>
                 </div>
               </div>
               <div class="map-detail-row">
                 <div class="map-detail-icon">🕐</div>
                 <div class="map-detail-text">
-                  <strong>Program de lucru</strong>
-                  <span>Luni: Închis<br>Marți – Duminică: 09:00 – 17:00</span>
+                  <strong data-i18n="map.hours.label">Program de lucru</strong>
+                  <span><span data-i18n="contact.closed.mon">Luni: Închis</span><br><span data-i18n="contact.hours">Marți – Duminică: 09:00 – 17:00</span></span>
                 </div>
               </div>
               <div class="map-detail-row">
                 <div class="map-detail-icon">💬</div>
                 <div class="map-detail-text">
-                  <strong>Consultanță gratuită</strong>
-                  <span>Vino să alegi împreună cu noi cele mai frumoase accesorii pentru nunta ta</span>
+                  <strong data-i18n="map.consult.label">Consultanță gratuită</strong>
+                  <span data-i18n="map.consult.text">Vino să alegi împreună cu noi cele mai frumoase accesorii pentru nunta ta</span>
                 </div>
               </div>
             </div>
@@ -263,7 +266,7 @@
               referrerpolicy="no-referrer-when-downgrade"
               style="width:100%;height:100%;border:0;border-radius:inherit">
             </iframe>
-            <a href="https://share.google/Ex5Cw2OHSNd9gokjO" target="_blank" rel="noopener" class="map-open-link">📍 Deschide în Google Maps</a>
+            <a href="https://share.google/Ex5Cw2OHSNd9gokjO" target="_blank" rel="noopener" class="map-open-link" data-i18n="map.openlink">📍 Deschide în Google Maps</a>
           </div>
         </div>
       </div>
@@ -277,11 +280,11 @@
 
       <aside class="catalog-sidebar" id="catalog-sidebar">
         <div class="sidebar-header">
-          <h3>Filtrează</h3>
-          <button class="sidebar-clear" id="clear-filters">Resetează</button>
+          <h3 data-i18n="catalog.filter">Filtrează</h3>
+          <button class="sidebar-clear" id="clear-filters" data-i18n="catalog.reset">Resetează</button>
         </div>
         <div class="sidebar-search">
-          <input type="search" id="catalog-search" placeholder="Caută în catalog...">
+          <input type="search" id="catalog-search" data-i18n-ph="catalog.search.placeholder" placeholder="Caută în catalog...">
         </div>
         <div class="sidebar-cats" id="sidebar-cats"></div>
       </aside>
@@ -289,23 +292,23 @@
       <div class="catalog-main">
         <div class="catalog-topbar">
           <div class="catalog-breadcrumb" id="catalog-breadcrumb">
-            <span>Catalog</span>
+            <span data-i18n="catalog.breadcrumb">Catalog</span>
           </div>
           <div class="catalog-controls">
             <span class="results-count" id="results-count"></span>
             <select id="sort-select" class="sort-select">
-              <option value="default">Sortare implicită</option>
-              <option value="price-asc">Preț crescător</option>
-              <option value="price-desc">Preț descrescător</option>
-              <option value="new">Noutăți întâi</option>
-              <option value="name-asc">Nume A–Z</option>
+              <option value="default" data-i18n="sort.default">Sortare implicită</option>
+              <option value="price-asc" data-i18n="sort.price.asc">Preț crescător</option>
+              <option value="price-desc" data-i18n="sort.price.desc">Preț descrescător</option>
+              <option value="new" data-i18n="sort.new">Noutăți întâi</option>
+              <option value="name-asc" data-i18n="sort.name.asc">Nume A–Z</option>
             </select>
           </div>
         </div>
 
         <button class="mobile-filter-btn" id="mobile-filter-btn">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z"/></svg>
-          Filtrează
+          <span data-i18n="catalog.mobilefilter">Filtrează</span>
         </button>
 
         <div class="products-grid" id="catalog-grid"></div>
@@ -326,73 +329,73 @@
     <div class="container">
       <div class="checkout-layout">
         <div class="checkout-form-wrap">
-          <h2 class="checkout-title">Finalizează Comanda</h2>
+          <h2 class="checkout-title" data-i18n="checkout.title">Finalizează Comanda</h2>
           <form id="checkout-form" novalidate>
             <div class="form-section">
-              <h3>Date personale</h3>
+              <h3 data-i18n="checkout.personal">Date personale</h3>
               <div class="form-row">
                 <div class="form-group">
-                  <label for="f-name">Prenume și Nume <span class="req">*</span></label>
-                  <input type="text" id="f-name" name="name" placeholder="ex: Maria Ionescu" required>
+                  <label for="f-name"><span data-i18n="checkout.fullname">Prenume și Nume</span> <span class="req">*</span></label>
+                  <input type="text" id="f-name" name="name" data-i18n-ph="checkout.fullname.placeholder" placeholder="ex: Maria Ionescu" required>
                 </div>
                 <div class="form-group">
-                  <label for="f-phone">Telefon <span class="req">*</span></label>
-                  <input type="tel" id="f-phone" name="phone" placeholder="+373 xx xxx xxx" required>
+                  <label for="f-phone"><span data-i18n="checkout.phone">Telefon</span> <span class="req">*</span></label>
+                  <input type="tel" id="f-phone" name="phone" data-i18n-ph="checkout.phone.placeholder" placeholder="+373 xx xxx xxx" required>
                 </div>
               </div>
               <div class="form-group">
-                <label for="f-email">Email <span class="opt">(opțional)</span></label>
-                <input type="email" id="f-email" name="email" placeholder="exemplu@email.com">
+                <label for="f-email"><span data-i18n="checkout.email">Email</span> <span class="opt" data-i18n="checkout.optional">(opțional)</span></label>
+                <input type="email" id="f-email" name="email" data-i18n-ph="checkout.email.placeholder" placeholder="exemplu@email.com">
               </div>
             </div>
             <div class="form-section">
-              <h3>Adresa de livrare</h3>
+              <h3 data-i18n="checkout.delivery">Adresa de livrare</h3>
               <div class="form-group">
-                <label for="f-city">Localitate <span class="req">*</span></label>
+                <label for="f-city"><span data-i18n="checkout.city">Localitate</span> <span class="req">*</span></label>
                 <select id="f-city" name="city" required>
-                  <option value="">-- Selectează --</option>
-                  <option value="Ridicare">Ridicare din magazin (gratuit)</option>
-                  <option value="Chișinău">Chișinău (livrare 100 MDL / gratuit la 500+ MDL)</option>
-                  <option value="Alta">Altă localitate (prin poștă/curier, contra-cost)</option>
+                  <option value="" data-i18n="checkout.city.select">-- Selectează --</option>
+                  <option value="Ridicare" data-i18n="checkout.city.pickup">Ridicare din magazin (gratuit)</option>
+                  <option value="Chișinău" data-i18n="checkout.city.chisinau">Chișinău (livrare 100 MDL / gratuit la 500+ MDL)</option>
+                  <option value="Alta" data-i18n="checkout.city.other">Altă localitate (prin poștă/curier, contra-cost)</option>
                 </select>
               </div>
-              <div id="delivery-other-note" class="delivery-other-note hidden">
+              <div id="delivery-other-note" class="delivery-other-note hidden" data-i18n="checkout.delivery.othernote">
                 📦 Livrare prin curier pe întreg teritoriul Republicii Moldova. Costul livrării se confirmă telefonic în funcție de localitate.
               </div>
-              <div id="pickup-store-note" class="delivery-other-note hidden">
+              <div id="pickup-store-note" class="delivery-other-note hidden" data-i18n="checkout.delivery.pickupnote">
                 🏬 Ridici comanda de la <strong>Strada Calea Moșilor 4, Chișinău</strong>. Program: Marți – Duminică, 09:00 – 17:00 (Luni închis). Te contactăm telefonic când comanda e pregătită.
               </div>
               <div class="form-group" id="address-group">
-                <label for="f-address">Adresa <span class="req">*</span></label>
-                <input type="text" id="f-address" name="address" placeholder="Strada, nr., ap." required>
+                <label for="f-address"><span data-i18n="checkout.address">Adresa</span> <span class="req">*</span></label>
+                <input type="text" id="f-address" name="address" data-i18n-ph="checkout.address.placeholder" placeholder="Strada, nr., ap." required>
               </div>
               <div class="form-group">
-                <label for="f-notes">Note pentru comandă <span class="opt">(opțional)</span></label>
-                <textarea id="f-notes" name="notes" rows="3" placeholder="Culori preferate, detalii speciale, etc."></textarea>
+                <label for="f-notes"><span data-i18n="checkout.notes">Note pentru comandă</span> <span class="opt" data-i18n="checkout.optional">(opțional)</span></label>
+                <textarea id="f-notes" name="notes" rows="3" data-i18n-ph="checkout.notes.placeholder" placeholder="Culori preferate, detalii speciale, etc."></textarea>
               </div>
             </div>
             <div class="payment-info">
               <div class="payment-badge">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
-                <span>Plată: <strong>Ramburs la livrare</strong> — plătești când primești coletul</span>
+                <span data-i18n="checkout.payment">Plată: <strong>Ramburs la livrare</strong> — plătești când primești coletul</span>
               </div>
             </div>
             <button type="submit" class="btn btn-primary btn-full btn-lg" id="submit-order-btn">
-              <span id="submit-btn-text">Plasează Comanda</span>
-              <span id="submit-btn-loader" class="btn-loader hidden">Se trimite...</span>
+              <span id="submit-btn-text" data-i18n="checkout.submit">Plasează Comanda</span>
+              <span id="submit-btn-loader" class="btn-loader hidden" data-i18n="checkout.submitting">Se trimite...</span>
             </button>
           </form>
         </div>
 
         <div class="checkout-summary">
           <div class="summary-card sticky-summary">
-            <h3>Sumar Comandă</h3>
+            <h3 data-i18n="checkout.summary.title">Sumar Comandă</h3>
             <div id="checkout-items-list"></div>
             <div class="summary-divider"></div>
-            <div class="summary-row"><span>Subtotal</span><span id="summary-subtotal">0 MDL</span></div>
-            <div class="summary-row delivery-row"><span>Livrare</span><span id="summary-delivery">—</span></div>
-            <div class="summary-row summary-total"><span>Total</span><span id="summary-total">0 MDL</span></div>
-            <button class="btn btn-ghost btn-sm" data-view="catalog">← Continuă cumpărăturile</button>
+            <div class="summary-row"><span data-i18n="checkout.summary.subtotal">Subtotal</span><span id="summary-subtotal">0 MDL</span></div>
+            <div class="summary-row delivery-row"><span data-i18n="checkout.summary.delivery">Livrare</span><span id="summary-delivery">—</span></div>
+            <div class="summary-row summary-total"><span data-i18n="checkout.summary.total">Total</span><span id="summary-total">0 MDL</span></div>
+            <button class="btn btn-ghost btn-sm" data-view="catalog" data-i18n="checkout.summary.continueshopping">← Continuă cumpărăturile</button>
           </div>
         </div>
       </div>
@@ -404,12 +407,12 @@
     <div class="container">
       <div class="success-page">
         <div class="success-icon">🌸</div>
-        <h2>Mulțumim pentru comandă!</h2>
-        <p class="success-msg">Comanda ta a fost plasată cu succes. Te vom contacta în scurt timp pentru confirmare și detalii de livrare.</p>
-        <div class="success-order-id">Nr. comandă: <strong id="success-order-id"></strong></div>
+        <h2 data-i18n="success.title">Mulțumim pentru comandă!</h2>
+        <p class="success-msg" data-i18n="success.msg">Comanda ta a fost plasată cu succes. Te vom contacta în scurt timp pentru confirmare și detalii de livrare.</p>
+        <div class="success-order-id"><span data-i18n="success.orderid">Nr. comandă:</span> <strong id="success-order-id"></strong></div>
         <div class="success-actions">
-          <button class="btn btn-primary" data-view="home">Înapoi la pagina principală</button>
-          <button class="btn btn-outline" data-view="catalog">Continuă cumpărăturile</button>
+          <button class="btn btn-primary" data-view="home" data-i18n="success.home">Înapoi la pagina principală</button>
+          <button class="btn btn-outline" data-view="catalog" data-i18n="success.continueshopping">Continuă cumpărăturile</button>
         </div>
       </div>
     </div>
@@ -425,7 +428,7 @@
         <a class="logo" href="#" data-view="home">
           <img class="logo-img" src="/images/logo.jpg" alt="Lena Accesorii Nuntă" width="266" height="118">
         </a>
-        <p>Accesorii elegante pentru nunta ta de vis. Calitate, rafinament și atenție la fiecare detaliu.</p>
+        <p data-i18n="footer.brandtext">Accesorii elegante pentru nunta ta de vis. Calitate, rafinament și atenție la fiecare detaliu.</p>
         <div class="footer-social">
           <a href="viber://chat?number=%2B37369488656" class="social-link viber" title="Viber">
             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.4 0C5.6.3 1.3 4.5 1 10.3c-.2 3.3.7 6.3 2.8 8.6.3.3.4.6.3.9l-.5 2.7c-.1.4.3.8.7.6l2.8-.9c.3-.1.6 0 .9.1 1.2.6 2.5.9 3.9 1 6.7.4 12.4-4.6 12.1-11.4C23.7 4.9 18.2-.4 11.4 0zm6 15.6c-.5.5-1 .9-1.7.9-.3 0-.7-.1-1-.3-1.8-.9-3.4-2.1-4.8-3.5-1.4-1.4-2.6-3-3.5-4.8-.5-.9-.3-2 .4-2.7l.6-.6c.3-.3.8-.3 1.1 0L10 6.2c.3.3.3.8 0 1.1l-.8.8c-.2.2-.2.5-.1.7.7 1.5 1.6 2.8 2.7 3.9 1.1 1.1 2.4 2 3.9 2.7.3.1.5.1.7-.1l.8-.8c.3-.3.8-.3 1.1 0l1.6 1.6c.3.3.3.8-.5 1.5z"/></svg>
@@ -442,21 +445,21 @@
         </div>
       </div>
       <div class="footer-links">
-        <h4>Categorii</h4>
+        <h4 data-i18n="footer.categories">Categorii</h4>
         <div id="footer-cats"></div>
       </div>
       <div class="footer-contact">
-        <h4>Contact</h4>
+        <h4 data-i18n="footer.contact">Contact</h4>
         <p><a href="tel:+37369488656">📞 +373 69 488 656</a></p>
-        <p>📍 Strada Calea Moșilor 4, Chișinău, Republica Moldova</p>
-        <p>🕐 Luni: Închis</p>
-        <p>🕐 Marți – Duminică: 09:00 – 17:00</p>
+        <p>📍 <span data-i18n="contact.address">Strada Calea Moșilor 4, Chișinău, Republica Moldova</span></p>
+        <p data-i18n="footer.closed.mon">🕐 Luni: Închis</p>
+        <p data-i18n="footer.hours">🕐 Marți – Duminică: 09:00 – 17:00</p>
       </div>
     </div>
     <div class="footer-divider"></div>
     <div class="footer-bottom">
-      <p>© <span id="footer-year"></span> Accesorii Nuntă – Chișinău. Toate drepturile rezervate.</p>
-      <p>Făcut cu <span class="footer-bottom-heart">♥</span> pentru mirese din Moldova</p>
+      <p>© <span id="footer-year"></span> <span data-i18n="footer.copyright">Accesorii Nuntă – Chișinău. Toate drepturile rezervate.</span></p>
+      <p data-i18n="footer.madewith">Făcut cu <span class="footer-bottom-heart">♥</span> pentru mirese din Moldova</p>
     </div>
   </div>
 </footer>
@@ -465,7 +468,7 @@
 <div class="cart-overlay" id="cart-overlay"></div>
 <aside class="cart-sidebar" id="cart-sidebar">
   <div class="cart-header">
-    <h3>Coșul tău 🛍️</h3>
+    <h3 data-i18n="cart.title">Coșul tău 🛍️</h3>
     <button class="cart-close" id="cart-close">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
     </button>
@@ -473,24 +476,24 @@
   <div class="cart-items" id="cart-items-list"></div>
   <div class="cart-footer" id="cart-footer">
     <div class="cart-subtotal-row">
-      <span>Subtotal</span>
+      <span data-i18n="cart.subtotal">Subtotal</span>
       <span id="cart-subtotal">0 MDL</span>
     </div>
     <div class="cart-delivery-row">
-      <span>Livrare (Chișinău)</span>
+      <span data-i18n="cart.delivery">Livrare (Chișinău)</span>
       <span id="cart-delivery">100 MDL</span>
     </div>
     <div class="cart-total-row">
-      <span>Total estimat</span>
+      <span data-i18n="cart.total">Total estimat</span>
       <span id="cart-total">0 MDL</span>
     </div>
-    <button class="btn btn-primary btn-full" id="checkout-btn">Finalizează Comanda →</button>
-    <button class="btn btn-ghost btn-sm btn-full" id="continue-shopping">Continuă cumpărăturile</button>
+    <button class="btn btn-primary btn-full" id="checkout-btn" data-i18n="cart.checkout">Finalizează Comanda →</button>
+    <button class="btn btn-ghost btn-sm btn-full" id="continue-shopping" data-i18n="cart.continueshopping">Continuă cumpărăturile</button>
   </div>
   <div class="cart-empty" id="cart-empty">
     <div class="cart-empty-icon">🛍️</div>
-    <p>Coșul tău este gol</p>
-    <button class="btn btn-outline btn-sm" id="cart-browse">Explorează catalogul</button>
+    <p data-i18n="cart.empty">Coșul tău este gol</p>
+    <button class="btn btn-outline btn-sm" id="cart-browse" data-i18n="cart.browse">Explorează catalogul</button>
   </div>
 </aside>
 
@@ -514,7 +517,7 @@
 <div class="toast" id="toast"></div>
 
 <!-- ═══════════════════════ ÎNAPOI SUS ═══════════════════════ -->
-<button class="back-to-top" id="back-to-top" title="Înapoi sus" aria-label="Înapoi sus">↑</button>
+<button class="back-to-top" id="back-to-top" data-i18n-title="backtotop.title" data-i18n-aria="backtotop.title" title="Înapoi sus" aria-label="Înapoi sus">↑</button>
 
 <!-- ═══════════════════════ SCRIPTS ═══════════════════════ -->
 <script src="js/app.js"></script>

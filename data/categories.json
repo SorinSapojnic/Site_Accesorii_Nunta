@@ -7,24 +7,62 @@
         "Lumânări din parafină",
         "Lumânări pentru botez",
         "Panglică pentru lumânări"
+      ],
+      "name_ru": "Свечи",
+      "name_en": "Candles",
+      "subcategories_ru": [
+        "Восковые свечи",
+        "Парафиновые свечи",
+        "Свечи для крещения",
+        "Лента для свечей"
+      ],
+      "subcategories_en": [
+        "Beeswax Candles",
+        "Paraffin Candles",
+        "Baptism Candles",
+        "Candle Ribbon"
       ]
     },
     {
       "name": "Set legat mâinile",
       "subcategories": [
         "Set legat mâinile"
+      ],
+      "name_ru": "Лента для связывания рук",
+      "name_en": "Handfasting Cord Set",
+      "subcategories_ru": [
+        "Лента для связывания рук"
+      ],
+      "subcategories_en": [
+        "Hand-Binding Ribbon"
       ]
     },
     {
       "name": "Prosoape",
       "subcategories": [
         "Prosoape tradiționale pentru nași"
+      ],
+      "name_ru": "Полотенца",
+      "name_en": "Towels",
+      "subcategories_ru": [
+        "Традиционные полотенца для крёстных"
+      ],
+      "subcategories_en": [
+        "Traditional Godparent Towels"
       ]
     },
     {
       "name": "Legături",
       "subcategories": [
         "Legături pentru nași și vornicei"
+      ],
+      "name_ru": "Ленты для посажёных",
+      "name_en": "Sashes",
+      "subcategories_ru": [
+        "Ленты для крёстных и дружек"
+      ],
+      "subcategories_en": [
+        "Sashes for Godparents & Best Man"
       ]
     },
     {
@@ -32,48 +70,114 @@
       "subcategories": [
         "Buchete miri/nași/vornicei",
         "Buchetul miresei și coronițe"
+      ],
+      "name_ru": "Букеты",
+      "name_en": "Bouquets",
+      "subcategories_ru": [
+        "Букеты для молодожёнов/крёстных/дружек",
+        "Букет невесты и венки"
+      ],
+      "subcategories_en": [
+        "Bouquets for Couple/Godparents/Best Man",
+        "Bridal Bouquet & Wreaths"
       ]
     },
     {
       "name": "Pahare",
       "subcategories": [
         "Pahare pentru miri și nași"
+      ],
+      "name_ru": "Бокалы",
+      "name_en": "Glasses",
+      "subcategories_ru": [
+        "Бокалы для молодожёнов и крёстных"
+      ],
+      "subcategories_en": [
+        "Glasses for Couple & Godparents"
       ]
     },
     {
       "name": "Cutii și boluri",
       "subcategories": [
         "Cutii/căsuțe și boluri pentru plicuri"
+      ],
+      "name_ru": "Коробки и чаши",
+      "name_en": "Boxes & Bowls",
+      "subcategories_ru": [
+        "Коробки/домики и чаши для конвертов"
+      ],
+      "subcategories_en": [
+        "Envelope Boxes, Houses & Bowls"
       ]
     },
     {
       "name": "Invitații",
       "subcategories": [
         "Invitații pentru nuntă"
+      ],
+      "name_ru": "Приглашения",
+      "name_en": "Invitations",
+      "subcategories_ru": [
+        "Свадебные приглашения"
+      ],
+      "subcategories_en": [
+        "Wedding Invitations"
       ]
     },
     {
       "name": "Plicuri și panou",
       "subcategories": [
         "Plicuri/Panou informativ/Numere mese"
+      ],
+      "name_ru": "Конверты и таблички",
+      "name_en": "Envelopes & Signage",
+      "subcategories_ru": [
+        "Конверты/Табло рассадки/Номера столов"
+      ],
+      "subcategories_en": [
+        "Envelopes/Seating Chart/Table Numbers"
       ]
     },
     {
       "name": "Decor auto",
       "subcategories": [
         "Decor auto"
+      ],
+      "name_ru": "Декор для авто",
+      "name_en": "Car Decor",
+      "subcategories_ru": [
+        "Декор для авто"
+      ],
+      "subcategories_en": [
+        "Car Decor"
       ]
     },
     {
       "name": "Cutii verighete",
       "subcategories": [
         "Cutii pentru verighete"
+      ],
+      "name_ru": "Коробочки для колец",
+      "name_en": "Ring Boxes",
+      "subcategories_ru": [
+        "Коробочки для колец"
+      ],
+      "subcategories_en": [
+        "Ring Boxes"
       ]
     },
     {
       "name": "Set despodobire",
       "subcategories": [
         "Set despodobirea miresei / Șorțuri / Eșarfe"
+      ],
+      "name_ru": "Фартуки и платки",
+      "name_en": "Apron & Scarf Sets",
+      "subcategories_ru": [
+        "Набор для обряда разувания / Фартуки / Платки"
+      ],
+      "subcategories_en": [
+        "Bride Unveiling Set / Aprons / Scarves"
       ]
     }
   ]

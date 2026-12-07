@@ -149,6 +149,24 @@ em { font-style: italic; color: var(--gold-dark); }
   background: var(--gold-light);
 }
 
+/* Language switcher */
+.lang-switcher { display: flex; align-items: center; gap: 2px; margin-right: 4px; }
+.lang-btn {
+  padding: 5px 9px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .03em;
+  color: var(--text-muted);
+  background: transparent;
+  transition: var(--transition);
+}
+.lang-btn:hover { background: var(--gold-light); color: var(--primary); }
+.lang-btn.active { background: var(--primary); color: #fff; }
+.mobile-nav .lang-switcher { justify-content: center; gap: 8px; padding: 14px 0; }
+.mobile-nav .lang-btn { padding: 7px 16px; font-size: 13px; border: 1px solid var(--gold); }
+.mobile-nav .lang-btn.active { border-color: var(--primary); }
+
 /* Header Actions */
 .header-actions { display: flex; align-items: center; gap: 4px; }
 .icon-btn {
