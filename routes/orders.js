@@ -136,6 +136,8 @@ router.post('/', orderLimiter, async (req, res) => {
   }
 
   const orderEmail = process.env.ORDER_EMAIL;
+  const SITE_URL  = process.env.ALLOWED_ORIGIN || 'https://lena-accesorii-nunta.md';
+  const LOGO_URL  = `${SITE_URL}/images/logo-email.jpg`;
   const deliveryStr = deliveryCost === 0 ? '✓ Gratuit' :
                       deliveryCost === null ? 'Se confirmă telefonic' :
                       deliveryCost + ' MDL';
@@ -165,8 +167,9 @@ router.post('/', orderLimiter, async (req, res) => {
 <head><meta charset="UTF-8"></head>
 <body style="margin:0;padding:0;background:#f4efe9;font-family:Arial,sans-serif">
 <div style="max-width:620px;margin:20px auto;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,.08)">
-  <div style="background:linear-gradient(135deg,#3d2b24,#8b6355);padding:32px 36px;text-align:center">
-    <h1 style="margin:0;color:#fff;font-size:24px;font-weight:300;letter-spacing:1px">🌸 Comandă Nouă</h1>
+  <div style="background:linear-gradient(135deg,#3d2b24,#8b6355);padding:28px 36px;text-align:center">
+    <img src="${LOGO_URL}" alt="Lena Accesorii Nuntă" width="170" style="display:block;margin:0 auto 14px;border-radius:6px">
+    <h1 style="margin:0;color:#fff;font-size:22px;font-weight:300;letter-spacing:1px">🌸 Comandă Nouă</h1>
     <p style="margin:8px 0 0;color:rgba(255,255,255,.75);font-size:14px">
       Nr. <strong style="color:#c9a97a">${safeOrderId}</strong> &nbsp;|&nbsp; ${safeOrderDate}
     </p>
@@ -197,7 +200,7 @@ router.post('/', orderLimiter, async (req, res) => {
     </div>
     <div style="margin-top:20px;background:#f5ead8;border:1px solid #c9a97a;border-radius:8px;padding:14px 20px;font-size:14px;color:#6b4a3c;text-align:center">💳 Metodă de plată: <strong>Ramburs la livrare</strong></div>
   </div>
-  <div style="background:#2c2422;padding:18px 36px;text-align:center;color:rgba(255,255,255,.5);font-size:12px">Accesorii Nuntă – Chișinău &nbsp;|&nbsp; +373 69 488 656</div>
+  <div style="background:#2c2422;padding:18px 36px;text-align:center;color:rgba(255,255,255,.5);font-size:12px">Lena Accesorii Nuntă – Chișinău &nbsp;|&nbsp; +373 69 488 656</div>
 </div>
 </body>
 </html>`;
@@ -208,8 +211,9 @@ router.post('/', orderLimiter, async (req, res) => {
 <head><meta charset="UTF-8"></head>
 <body style="margin:0;padding:0;background:#f4efe9;font-family:Arial,sans-serif">
 <div style="max-width:620px;margin:20px auto;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,.08)">
-  <div style="background:linear-gradient(135deg,#3d2b24,#8b6355);padding:32px 36px;text-align:center">
-    <h1 style="margin:0;color:#fff;font-size:24px;font-weight:300;letter-spacing:1px">🌸 Mulțumim pentru comandă!</h1>
+  <div style="background:linear-gradient(135deg,#3d2b24,#8b6355);padding:28px 36px;text-align:center">
+    <img src="${LOGO_URL}" alt="Lena Accesorii Nuntă" width="170" style="display:block;margin:0 auto 14px;border-radius:6px">
+    <h1 style="margin:0;color:#fff;font-size:22px;font-weight:300;letter-spacing:1px">🌸 Mulțumim pentru comandă!</h1>
     <p style="margin:8px 0 0;color:rgba(255,255,255,.75);font-size:14px">Nr. <strong style="color:#c9a97a">${safeOrderId}</strong> &nbsp;|&nbsp; ${safeOrderDate}</p>
   </div>
   <div style="padding:28px 36px">
@@ -237,7 +241,7 @@ router.post('/', orderLimiter, async (req, res) => {
       Ai întrebări? Ne găsești la <a href="tel:+37369488656" style="color:#8b6355">+373 69 488 656</a> (telefon / Viber / WhatsApp).
     </p>
   </div>
-  <div style="background:#2c2422;padding:18px 36px;text-align:center;color:rgba(255,255,255,.5);font-size:12px">Accesorii Nuntă – Chișinău &nbsp;|&nbsp; +373 69 488 656</div>
+  <div style="background:#2c2422;padding:18px 36px;text-align:center;color:rgba(255,255,255,.5);font-size:12px">Lena Accesorii Nuntă – Chișinău &nbsp;|&nbsp; +373 69 488 656</div>
 </div>
 </body>
 </html>`;
@@ -245,7 +249,7 @@ router.post('/', orderLimiter, async (req, res) => {
   try {
     const transporter = createTransporter();
     await transporter.sendMail({
-      from:    `"Accesorii Nuntă" <${process.env.EMAIL_USER}>`,
+      from:    `"Lena Accesorii Nuntă" <${process.env.EMAIL_USER}>`,
       to:      orderEmail,
       replyTo: isValidEmail(customerEmailRaw) ? customerEmailRaw : undefined,
       subject: `🌸 Comandă nouă #${orderId} – ${customerName}`.slice(0, 200),
@@ -254,9 +258,9 @@ router.post('/', orderLimiter, async (req, res) => {
 
     if (isValidEmail(customerEmailRaw)) {
       await transporter.sendMail({
-        from:    `"Accesorii Nuntă" <${process.env.EMAIL_USER}>`,
+        from:    `"Lena Accesorii Nuntă" <${process.env.EMAIL_USER}>`,
         to:      customerEmailRaw,
-        subject: `🌸 Comanda ta #${orderId} a fost primită – Accesorii Nuntă`.slice(0, 200),
+        subject: `🌸 Comanda ta #${orderId} a fost primită – Lena Accesorii Nuntă`.slice(0, 200),
         html:    customerHtmlBody,
       });
     }
