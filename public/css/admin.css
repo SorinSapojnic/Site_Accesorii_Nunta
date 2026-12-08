@@ -133,6 +133,7 @@ input, select, textarea { font-family: inherit; font-size: 14px; }
 .prod-detail-text { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
 .badge-pill { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
 .badge-new { background: var(--primary); color: #fff; }
+.badge-sale { background: #C0392B; color: #fff; }
 .badge-promo { background: var(--gold); color: #fff; }
 .badge-sold { background: var(--text-muted); color: #fff; }
 .action-btns { display: flex; gap: 4px; }

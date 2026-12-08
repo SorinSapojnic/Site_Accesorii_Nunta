@@ -167,6 +167,16 @@ function bindAdminEvents() {
     applyAdminFilters();
   });
 
+  // Badge NEW și checkbox-ul "Marchează ca NOU" rămân sincronizate în ambele direcții.
+  document.getElementById('pf-isnew')?.addEventListener('change', (e) => {
+    const badgeSel = document.getElementById('pf-badge');
+    if (e.target.checked) badgeSel.value = 'NEW';
+    else if (badgeSel.value === 'NEW') badgeSel.value = '';
+  });
+  document.getElementById('pf-badge')?.addEventListener('change', (e) => {
+    if (e.target.value === 'NEW') document.getElementById('pf-isnew').checked = true;
+  });
+
   // Product modal
   document.getElementById('modal-close')?.addEventListener('click', closeModal);
   document.getElementById('modal-cancel')?.addEventListener('click', closeModal);
@@ -542,10 +552,12 @@ async function deleteSubcategory(catName, subName) {
 // TABLE
 // ══════════════════════════════════════════════
 function populateCatFilter() {
-  const sel  = document.getElementById('admin-cat-filter');
-  const cats = [...new Set(allProducts.map(p => p.category))].sort();
+  const sel     = document.getElementById('admin-cat-filter');
+  const current = sel.value; // păstrează filtrul selectat (ex. după salvarea unui produs)
+  const cats    = [...new Set(allProducts.map(p => p.category))].sort();
   sel.innerHTML = '<option value="">Toate categoriile</option>' +
     cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+  if (cats.includes(current)) sel.value = current;
 }
 
 function updatePriceClearBtn() {
@@ -590,8 +602,9 @@ function renderTable() {
   }
 
   tbody.innerHTML = page.map(p => {
+    const badgeClass = { NEW: 'new', SALE: 'sale', PROMO: 'promo', 'SOLD OUT': 'sold' }[p.badge] || 'sold';
     const badgeHtml = p.badge
-      ? `<span class="badge-pill badge-${p.badge==='NEW'?'new':p.badge==='PROMO'?'promo':'sold'}">${esc(p.badge)}</span>`
+      ? `<span class="badge-pill badge-${badgeClass}">${esc(p.badge)}</span>`
       : '—';
     return `<tr>
       <td><img class="prod-thumb" src="${esc(p.imgUrl)}" alt="" loading="lazy" onerror="this.style.opacity='.3'"></td>

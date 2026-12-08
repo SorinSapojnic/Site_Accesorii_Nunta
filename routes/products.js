@@ -12,7 +12,7 @@ const ALLOWED_PRODUCT_FIELDS = [
   'title_ru', 'title_en', 'details_ru', 'details_en',
   'category_ru', 'category_en', 'subcategory_ru', 'subcategory_en',
 ];
-const ALLOWED_BADGES = new Set(['', 'NEW', 'PROMO', 'SOLD OUT']);
+const ALLOWED_BADGES = new Set(['', 'NEW', 'SALE', 'PROMO', 'SOLD OUT']);
 // Lungimi maxime pentru câmpurile de traducere (RU/EN), opționale — aceleași limite ca omologul lor în română.
 const TRANSLATION_FIELD_LIMITS = {
   title_ru: 200, title_en: 200,
