@@ -1874,8 +1874,12 @@ em { font-style: italic; color: var(--gold-dark); }
    ANIMAȚII & INTERACTIVITATE – pas 2
 ══════════════════════════════════════════════ */
 
-/* ── Tranziție de intrare pentru fiecare view SPA ── */
-.view.active { display: block; animation: view-in .5s cubic-bezier(.22,1,.36,1) both; }
+/* ── Tranziție de intrare pentru fiecare view SPA ──
+   fill-mode "backwards" (nu "both"): pe Safari/iOS, o animație de opacity/transform
+   cu fill-mode "both"/"forwards" ține elementul într-un context de stivuire propriu
+   la nesfârșit, chiar după ce animația s-a terminat — ceea ce bloca panoul de filtre
+   mobil (z-index mai mare) sub stratul semi-transparent cu blur al meniului. */
+.view.active { display: block; animation: view-in .5s cubic-bezier(.22,1,.36,1) backwards; }
 @keyframes view-in {
   from { opacity: 0; transform: translateY(18px); }
   to   { opacity: 1; transform: translateY(0); }
