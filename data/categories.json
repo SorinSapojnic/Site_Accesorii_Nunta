@@ -24,12 +24,12 @@
       ]
     },
     {
-      "name": "Set legat mâinile",
+      "name": "Seturi pentru cununie",
       "subcategories": [
         "Set legat mâinile"
       ],
-      "name_ru": "Лента для связывания рук",
-      "name_en": "Handfasting Cord Set",
+      "name_ru": "Наборы для венчания",
+      "name_en": "Wedding Ceremony Sets",
       "subcategories_ru": [
         "Лента для связывания рук"
       ],
@@ -38,12 +38,12 @@
       ]
     },
     {
-      "name": "Prosoape",
+      "name": "Prosoape țesute manual",
       "subcategories": [
         "Prosoape tradiționale pentru nași"
       ],
-      "name_ru": "Полотенца",
-      "name_en": "Towels",
+      "name_ru": "Тканые вручную полотенца",
+      "name_en": "Hand-Woven Towels",
       "subcategories_ru": [
         "Традиционные полотенца для крёстных"
       ],
@@ -52,12 +52,12 @@
       ]
     },
     {
-      "name": "Legături",
+      "name": "Legături pentru nași, vornicei",
       "subcategories": [
         "Legături pentru nași și vornicei"
       ],
-      "name_ru": "Ленты для посажёных",
-      "name_en": "Sashes",
+      "name_ru": "Ленты для крёстных и дружек",
+      "name_en": "Sashes for Godparents & Best Man",
       "subcategories_ru": [
         "Ленты для крёстных и дружек"
       ],
@@ -66,13 +66,13 @@
       ]
     },
     {
-      "name": "Buchete",
+      "name": "Buchete de mireasă",
       "subcategories": [
         "Buchete miri/nași/vornicei",
         "Buchetul miresei și coronițe"
       ],
-      "name_ru": "Букеты",
-      "name_en": "Bouquets",
+      "name_ru": "Букеты невесты",
+      "name_en": "Bridal Bouquets",
       "subcategories_ru": [
         "Букеты для молодожёнов/крёстных/дружек",
         "Букет невесты и венки"
@@ -83,12 +83,12 @@
       ]
     },
     {
-      "name": "Pahare",
+      "name": "Pahare pentru miri și nași",
       "subcategories": [
         "Pahare pentru miri și nași"
       ],
-      "name_ru": "Бокалы",
-      "name_en": "Glasses",
+      "name_ru": "Бокалы для молодожёнов и крёстных",
+      "name_en": "Glasses for the Couple & Godparents",
       "subcategories_ru": [
         "Бокалы для молодожёнов и крёстных"
       ],
@@ -97,12 +97,12 @@
       ]
     },
     {
-      "name": "Cutii și boluri",
+      "name": "Cutii și căsuțe pentru plicuri",
       "subcategories": [
         "Cutii/căsuțe și boluri pentru plicuri"
       ],
-      "name_ru": "Коробки и чаши",
-      "name_en": "Boxes & Bowls",
+      "name_ru": "Коробки и домики для конвертов",
+      "name_en": "Boxes & Houses for Envelopes",
       "subcategories_ru": [
         "Коробки/домики и чаши для конвертов"
       ],
@@ -125,12 +125,12 @@
       ]
     },
     {
-      "name": "Plicuri și panou",
+      "name": "Plicuri pentru bani",
       "subcategories": [
         "Plicuri/Panou informativ/Numere mese"
       ],
-      "name_ru": "Конверты и таблички",
-      "name_en": "Envelopes & Signage",
+      "name_ru": "Конверты для денег",
+      "name_en": "Money Envelopes",
       "subcategories_ru": [
         "Конверты/Табло рассадки/Номера столов"
       ],
@@ -167,12 +167,12 @@
       ]
     },
     {
-      "name": "Set despodobire",
+      "name": "Seturi despodobire",
       "subcategories": [
         "Set despodobirea miresei / Șorțuri / Eșarfe"
       ],
-      "name_ru": "Фартуки и платки",
-      "name_en": "Apron & Scarf Sets",
+      "name_ru": "Наборы для обряда разувания",
+      "name_en": "Unveiling Ceremony Sets",
       "subcategories_ru": [
         "Набор для обряда разувания / Фартуки / Платки"
       ],

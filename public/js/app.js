@@ -7,20 +7,28 @@ const PRODUCTS_PER_PAGE   = 24;
 const DELIVERY_CHISINAU   = 100;
 const FREE_DELIVERY_LIMIT = 500;
 
-const CATEGORY_ICONS = {
-  'Lumânări':         '🕯️',
-  'Set legat mâinile':'🤝',
-  'Prosoape':         '🛁',
-  'Legături':         '🎗️',
-  'Buchete':          '💐',
-  'Pahare':           '🥂',
-  'Cutii și boluri':  '🎁',
-  'Invitații':        '✉️',
-  'Plicuri și panou': '🗂️',
-  'Decor auto':       '🚗',
-  'Cutii verighete':  '💍',
-  'Set despodobire':  '👰',
+// Poze reprezentative pentru fiecare categorie (înlocuiesc vechile iconițe emoji).
+const CATEGORY_IMAGES = {
+  'Lumânări':                       '/images/categories/lumanari.jpg',
+  'Seturi pentru cununie':          '/images/categories/cununie.jpg',
+  'Prosoape țesute manual':         '/images/categories/prosoape.jpg',
+  'Legături pentru nași, vornicei': '/images/categories/legaturi.jpg',
+  'Buchete de mireasă':             '/images/categories/buchete.jpg',
+  'Pahare pentru miri și nași':     '/images/categories/pahare.jpg',
+  'Cutii și căsuțe pentru plicuri': '/images/categories/cutii-plicuri.jpg',
+  'Invitații':                      '/images/categories/invitatii.jpg',
+  'Plicuri pentru bani':            '/images/categories/plicuri-bani.jpg',
+  'Decor auto':                     '/images/categories/decor-auto.jpg',
+  'Cutii verighete':                '/images/categories/cutii-verighete.jpg',
+  'Seturi despodobire':             '/images/categories/despodobire.jpg',
 };
+
+function categoryIconHTML(cat, cls) {
+  const src = CATEGORY_IMAGES[cat];
+  return src
+    ? `<img class="${cls}" src="${src}" alt="" loading="lazy">`
+    : `<span class="${cls} ${cls}-fallback">✦</span>`;
+}
 
 // ── State ──
 let allProducts       = [];
@@ -359,7 +367,7 @@ function renderCategoryCards() {
   grid.innerHTML = cats.map(cat => {
     const total = allProducts.filter(p => p.category === cat).length;
     return `<div class="cat-card" data-cat="${esc(cat)}" data-view="catalog">
-      <span class="cat-icon">${CATEGORY_ICONS[cat] || '✦'}</span>
+      ${categoryIconHTML(cat, 'cat-icon-img')}
       <span class="cat-name">${esc(trCategory(cat))}</span>
       <span class="cat-count">${total} ${t('cats.count')}</span>
     </div>`;
@@ -370,7 +378,12 @@ function renderCategoryCards() {
 function renderNewProducts() {
   const grid = document.getElementById('new-products-grid');
   if (!grid) return;
-  const newProds = allProducts.filter(p => p.isNew).slice(0, 8);
+  // Câte un produs reprezentativ din fiecare categorie (preferă unul marcat NEW),
+  // ca secțiunea să arate varietatea catalogului, nu doar cea mai populată categorie.
+  const newProds = getCategories().map(cat => {
+    const inCat = allProducts.filter(p => p.category === cat);
+    return inCat.find(p => p.isNew) || inCat[0];
+  }).filter(Boolean);
   if (!newProds.length) { grid.closest('.section-new')?.remove(); return; }
   grid.innerHTML = newProds.map(renderProductCard).join('');
 }
@@ -380,7 +393,7 @@ function renderMobileNavCats() {
   if (!el) return;
   el.innerHTML = getCategories().map(cat =>
     `<a href="#" class="mobile-nav-cat-item" data-cat="${esc(cat)}" data-view="catalog">
-      ${CATEGORY_ICONS[cat] || '✦'} ${esc(trCategory(cat))}
+      ${categoryIconHTML(cat, 'cat-thumb')} ${esc(trCategory(cat))}
     </a>`
   ).join('');
 }
@@ -498,7 +511,7 @@ function renderSidebarCats() {
       // Categorie simplă — un singur buton fără dropdown
       return `<div class="sidebar-cat-group">
         <button class="sidebar-cat-toggle sidebar-cat-simple${isActive?' active':''}" data-cat="${esc(cat)}">
-          <span>${CATEGORY_ICONS[cat]||'✦'} ${esc(trCategory(cat))}</span>
+          <span>${categoryIconHTML(cat, 'cat-thumb')} ${esc(trCategory(cat))}</span>
         </button>
       </div>`;
     }
@@ -509,7 +522,7 @@ function renderSidebarCats() {
     ).join('');
     return `<div class="sidebar-cat-group">
       <button class="sidebar-cat-toggle${isActive?' active open':''}" data-cat="${esc(cat)}">
-        <span>${CATEGORY_ICONS[cat]||'✦'} ${esc(trCategory(cat))}</span>
+        <span>${categoryIconHTML(cat, 'cat-thumb')} ${esc(trCategory(cat))}</span>
         <span class="toggle-icon">▾</span>
       </button>
       <div class="sidebar-subcat-list${isActive?' open':''}">${subs}</div>

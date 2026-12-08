@@ -2,18 +2,18 @@
 // Generat pentru augmentarea data/products.json și data/categories.json cu câmpuri _ru/_en.
 module.exports = {
   categories: {
-    'Lumânări':            { ru: 'Свечи',                              en: 'Candles' },
-    'Set legat mâinile':   { ru: 'Лента для связывания рук',           en: 'Handfasting Cord Set' },
-    'Prosoape':            { ru: 'Полотенца',                          en: 'Towels' },
-    'Legături':            { ru: 'Ленты для посажёных',                en: 'Sashes' },
-    'Buchete':             { ru: 'Букеты',                             en: 'Bouquets' },
-    'Pahare':              { ru: 'Бокалы',                             en: 'Glasses' },
-    'Cutii și boluri':     { ru: 'Коробки и чаши',                     en: 'Boxes & Bowls' },
-    'Invitații':           { ru: 'Приглашения',                        en: 'Invitations' },
-    'Plicuri și panou':    { ru: 'Конверты и таблички',                en: 'Envelopes & Signage' },
-    'Decor auto':          { ru: 'Декор для авто',                     en: 'Car Decor' },
-    'Cutii verighete':     { ru: 'Коробочки для колец',                en: 'Ring Boxes' },
-    'Set despodobire':     { ru: 'Фартуки и платки',                   en: 'Apron & Scarf Sets' },
+    'Lumânări':                        { ru: 'Свечи',                              en: 'Candles' },
+    'Seturi pentru cununie':           { ru: 'Наборы для венчания',                en: 'Wedding Ceremony Sets' },
+    'Prosoape țesute manual':          { ru: 'Тканые вручную полотенца',           en: 'Hand-Woven Towels' },
+    'Legături pentru nași, vornicei':  { ru: 'Ленты для крёстных и дружек',        en: 'Sashes for Godparents & Best Man' },
+    'Buchete de mireasă':              { ru: 'Букеты невесты',                     en: 'Bridal Bouquets' },
+    'Pahare pentru miri și nași':      { ru: 'Бокалы для молодожёнов и крёстных',  en: 'Glasses for the Couple & Godparents' },
+    'Cutii și căsuțe pentru plicuri':  { ru: 'Коробки и домики для конвертов',     en: 'Boxes & Houses for Envelopes' },
+    'Invitații':                       { ru: 'Приглашения',                        en: 'Invitations' },
+    'Plicuri pentru bani':             { ru: 'Конверты для денег',                 en: 'Money Envelopes' },
+    'Decor auto':                      { ru: 'Декор для авто',                     en: 'Car Decor' },
+    'Cutii verighete':                 { ru: 'Коробочки для колец',                en: 'Ring Boxes' },
+    'Seturi despodobire':              { ru: 'Наборы для обряда разувания',        en: 'Unveiling Ceremony Sets' },
   },
 
   subcategories: {

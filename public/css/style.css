@@ -577,15 +577,47 @@ em { font-style: italic; color: var(--gold-dark); }
   box-shadow: var(--shadow-md);
 }
 .cat-card:hover::before { opacity: 1; }
-.cat-icon {
-  font-size: 2.4rem;
-  line-height: 1;
+.cat-icon-img {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  object-fit: cover;
   position: relative;
   z-index: 1;
-  filter: drop-shadow(0 4px 8px rgba(0,0,0,.1));
+  box-shadow: 0 4px 14px rgba(0,0,0,.14);
   transition: transform .3s ease;
 }
-.cat-card:hover .cat-icon { transform: scale(1.15) translateY(-2px); }
+.cat-icon-img-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  font-size: 2rem;
+  background: var(--gold-light);
+}
+.cat-card:hover .cat-icon-img { transform: scale(1.08) translateY(-2px); }
+
+/* Mici miniaturi foto folosite în locul emoji-urilor, lângă numele categoriei
+   (sidebar catalog, meniu mobil). */
+.cat-thumb {
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  object-fit: cover;
+  vertical-align: middle;
+  margin-right: 6px;
+  flex-shrink: 0;
+}
+.cat-thumb-fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+}
 .cat-name {
   font-family: 'Cormorant Garamond', serif;
   font-size: 1.05rem;
@@ -1808,7 +1840,7 @@ em { font-style: italic; color: var(--gold-dark); }
   /* Categorii 2 coloane */
   .categories-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
   .cat-card { padding: 22px 12px; gap: 10px; }
-  .cat-icon { font-size: 2rem; }
+  .cat-icon-img, .cat-icon-img-fallback { width: 64px; height: 64px; }
   .cat-name { font-size: 0.9rem; }
 
   /* Butoane floating mai mici */
