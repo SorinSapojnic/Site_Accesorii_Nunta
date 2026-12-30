@@ -131,6 +131,31 @@ app.use((req, res, next) => {
 
 app.use(express.static(path.join(__dirname, 'public'), { dotfiles: 'deny' }));
 
+// ── Sitemap generat dinamic din produsele curente, pentru indexare Google ──
+const SITE_URL = 'https://lena-accesorii-nunta.md';
+const escXml = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+app.get('/sitemap.xml', (req, res) => {
+  let data;
+  try {
+    data = JSON.parse(fs.readFileSync(path.join(__dirname, 'data/products.json'), 'utf8'));
+  } catch {
+    return res.status(500).end();
+  }
+  const products  = Array.isArray(data.products) ? data.products : [];
+  const cats      = [...new Set(products.map(p => p.category))];
+  const urls = [
+    { loc: `${SITE_URL}/`, priority: '1.0' },
+    { loc: `${SITE_URL}/?v=catalog`, priority: '0.9' },
+    ...cats.map(c => ({ loc: `${SITE_URL}/?v=catalog&cat=${encodeURIComponent(c)}`, priority: '0.8' })),
+    ...products.map(p => ({ loc: `${SITE_URL}/?v=product&id=${encodeURIComponent(p.id)}`, priority: '0.6' })),
+  ];
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n` +
+    `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
+    urls.map(u => `  <url><loc>${escXml(u.loc)}</loc><priority>${u.priority}</priority></url>`).join('\n') +
+    `\n</urlset>\n`;
+  res.type('application/xml').send(xml);
+});
+
 // ── API Routes ──
 app.use('/api/auth',       authRoutes);
 app.use('/api/products',  productRoutes);

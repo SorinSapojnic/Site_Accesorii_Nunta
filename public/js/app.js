@@ -23,6 +23,95 @@ const CATEGORY_IMAGES = {
   'Seturi despodobire':             '/images/categories/despodobire.jpg',
 };
 
+// Titlu + descriere unice per categorie, pentru <title>/meta description (SEO) —
+// altfel Google ar vedea același text pe toate paginile de catalog filtrat.
+const CATEGORY_SEO = {
+  'Lumânări':                       'Lumânări de nuntă handmade din ceară naturală, Chișinău',
+  'Seturi pentru cununie':          'Seturi pentru cununie religioasă, Chișinău',
+  'Prosoape țesute manual':         'Prosoape țesute manual pentru nași, Chișinău',
+  'Legături pentru nași, vornicei': 'Legături și fundițe pentru nași și vornicei, Chișinău',
+  'Buchete de mireasă':             'Buchete de mireasă handmade, Chișinău',
+  'Pahare pentru miri și nași':     'Pahare personalizate pentru miri și nași, Chișinău',
+  'Cutii și căsuțe pentru plicuri': 'Cutii și căsuțe pentru plicuri de nuntă, Chișinău',
+  'Invitații':                      'Invitații de nuntă personalizate, Chișinău',
+  'Plicuri pentru bani':            'Plicuri pentru bani de nuntă, Chișinău',
+  'Decor auto':                     'Decor auto pentru mașina mirilor, Chișinău',
+  'Cutii verighete':                'Cutii verighete handmade, Chișinău',
+  'Seturi despodobire':             'Seturi despodobire pentru nuntă, Chișinău',
+};
+
+// ══════════════════════════════════════════════
+// SEO: <title>, meta description, canonical și JSON-LD, actualizate la fiecare
+// schimbare de view — esențial pentru indexarea corectă a categoriilor/produselor.
+// ══════════════════════════════════════════════
+function setMetaTag(selector, attr, value) {
+  const el = document.querySelector(selector);
+  if (el) el.setAttribute(attr, value);
+}
+
+function updateSEO(name, data = {}) {
+  const base = 'https://lena-accesorii-nunta.md';
+  let title = 'Accesorii Nuntă – Chișinău';
+  let description = 'Accesorii nuntă de calitate în Chișinău. Lumânări, buchete, pahare, invitații și multe altele. Livrare în toată Moldova.';
+  let canonical = base + '/';
+
+  if (name === 'catalog') {
+    canonical = base + '/?v=catalog';
+    if (data.id === undefined && activeCategory && CATEGORY_SEO[activeCategory]) {
+      title = `${CATEGORY_SEO[activeCategory]} | Lena Accesorii Nuntă`;
+      description = `${CATEGORY_SEO[activeCategory]}. Comandă online cu livrare în toată Moldova.`;
+      canonical += `&cat=${encodeURIComponent(activeCategory)}`;
+    } else {
+      title = 'Catalog accesorii nuntă | Lena Accesorii Nuntă Chișinău';
+      description = 'Catalogul complet de accesorii pentru nuntă: lumânări, buchete, pahare, invitații, decor auto și multe altele. Livrare în toată Moldova.';
+    }
+  } else if (name === 'product' && data.id) {
+    const p = allProducts.find(x => x.id === data.id);
+    if (p) {
+      const titleField = trField(p, 'title');
+      title = `${titleField} | Lena Accesorii Nuntă`;
+      description = `${titleField} — ${p.priceNumeric} MDL. ${CATEGORY_SEO[p.category] || 'Accesorii nuntă Chișinău'}. Livrare în toată Moldova.`;
+      canonical = base + `/?v=product&id=${encodeURIComponent(p.id)}`;
+    }
+  }
+
+  document.title = title;
+  setMetaTag('meta[name="description"]', 'content', description);
+  setMetaTag('meta[property="og:title"]', 'content', title);
+  setMetaTag('meta[property="og:description"]', 'content', description);
+  setMetaTag('#canonical-link', 'href', canonical);
+
+  updateProductJsonLd(name === 'product' ? data.id : null);
+}
+
+function updateProductJsonLd(productId) {
+  const existing = document.getElementById('product-jsonld');
+  if (existing) existing.remove();
+  if (!productId) return;
+  const p = allProducts.find(x => x.id === productId);
+  if (!p) return;
+  const script = document.createElement('script');
+  script.type = 'application/ld+json';
+  script.id = 'product-jsonld';
+  script.textContent = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: trField(p, 'title'),
+    image: p.imgUrl ? `https://lena-accesorii-nunta.md${p.imgUrl}` : undefined,
+    category: p.category,
+    offers: {
+      '@type': 'Offer',
+      price: p.priceNumeric,
+      priceCurrency: 'MDL',
+      availability: p.badge === 'SOLD OUT'
+        ? 'https://schema.org/OutOfStock'
+        : 'https://schema.org/InStock',
+      url: `https://lena-accesorii-nunta.md/?v=product&id=${encodeURIComponent(p.id)}`,
+    },
+  });
+  document.head.appendChild(script);
+}
+
 function categoryIconHTML(cat, cls) {
   const src = CATEGORY_IMAGES[cat];
   return src
@@ -63,8 +152,21 @@ document.addEventListener('DOMContentLoaded', async () => {
   initRevealObserver();
   document.getElementById('footer-year').textContent = new Date().getFullYear();
 
-  // Înregistrează starea inițială (Home) în istoricul browserului
-  history.replaceState(buildHistoryState('home', {}), '', '/');
+  // Restaurează view-ul din URL la încărcare directă (link distribuit, pagină indexată
+  // de Google etc.) — altfel orice link către catalog/produs ar afișa mereu Acasă.
+  const initParams = new URLSearchParams(location.search);
+  const initView   = initParams.get('v');
+  if (initView === 'catalog' || initView === 'product') {
+    activeCategory    = initParams.get('cat') || null;
+    activeSubcategory = initParams.get('sub') || null;
+    searchQuery        = initParams.get('q') || '';
+    const initData = initView === 'product' ? { id: initParams.get('id') } : {};
+    showView(initView, initData, true);
+    history.replaceState(buildHistoryState(initView, initData), '', location.pathname + location.search);
+  } else {
+    updateSEO('home', {});
+    history.replaceState(buildHistoryState('home', {}), '', '/');
+  }
 });
 
 // ══════════════════════════════════════════════
@@ -225,6 +327,7 @@ function showView(name, data = {}, skipHistory = false) {
   if (name === 'checkout') renderCheckoutSummary();
   closeMobileNav();
   closeCart();
+  updateSEO(name, data);
 
   // Înregistrează în istoricul browserului (back/forward pe telefon)
   if (!skipHistory) {
